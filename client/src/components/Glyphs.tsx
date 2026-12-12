@@ -105,6 +105,7 @@ const ICONS = {
   flame: <path fill="currentColor" d="M12.5 2c.6 3.6-1 5.2-2.7 7C8 10.8 6.5 12.6 6.5 15.3a5.5 5.5 0 0 0 11 0c0-1.7-.6-3-1.4-4.2-.4 1.3-1.1 2-2.1 2.4.5-3.8-.2-8.3-1.5-11.5Z" />,
   plug: <path {...stroke} d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0ZM12 17v4" />,
   list: <path {...stroke} d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5" />,
+  sort: <path {...stroke} d="M6 4v16M2.5 16.5 6 20l3.5-3.5M13 6h8M13 12h6M13 18h4" />,
   target: (
     <>
       <circle {...stroke} cx="12" cy="12" r="8.5" />

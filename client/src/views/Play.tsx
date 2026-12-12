@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type {
   Answer,
   ChoiceView,
+  Content,
   EstimateView,
   MatchView,
+  OrderView,
   PlayerState,
   QuestionView,
   Verdict,
@@ -263,6 +265,8 @@ function Answering({ state, q }: { state: PlayerState; q: QuestionView }) {
         <EstimatePad q={q} onDraft={setDraft} onSubmit={submit} />
       ) : q.kind === 'match' ? (
         <MatchPad q={q} onDraft={setDraft} onSubmit={submit} />
+      ) : q.kind === 'order' ? (
+        <OrderPad q={q} onDraft={setDraft} onSubmit={submit} />
       ) : (
         <ChoicePad q={q} onDraft={setDraft} onSubmit={submit} />
       )}
@@ -433,6 +437,50 @@ function MatchPad({ q, onDraft, onSubmit }: PadProps<MatchView>) {
   )
 }
 
+function OrderPad({ q, onDraft, onSubmit }: PadProps<OrderView>) {
+  // The items in the order they were tapped. Tapping one again takes it out, and the ones after it move up.
+  const [tapped, setTapped] = useState<number[]>([])
+  const n = q.items.length
+  const answer = (list: number[]): Answer => ({ kind: 'order', order: q.items.map((_, place) => list[place] ?? -1) })
+
+  const tap = (i: number) => {
+    const next = tapped.includes(i) ? tapped.filter((t) => t !== i) : [...tapped, i]
+    setTapped(next)
+    onDraft(next.length ? answer(next) : null)
+  }
+
+  return (
+    <>
+      <p className="pad__hint">
+        <Icon name="sort" />
+        <span>
+          Tippe der Reihe nach an: von <b>{q.ends[0]}</b> bis <b>{q.ends[1]}</b>.
+        </span>
+      </p>
+      <div className="pad__tiles" data-media={mediaOf(q.items[0] ?? {})}>
+        {q.items.map((item, i) => {
+          const place = tapped.indexOf(i)
+          return (
+            <Tile
+              key={i}
+              slot={i}
+              content={item}
+              mark={place >= 0 ? 'picked' : undefined}
+              place={place >= 0 ? place + 1 : undefined}
+              selectable
+              onPick={() => tap(i)}
+              style={{ '--i': i } as CSSProperties}
+            />
+          )
+        })}
+      </div>
+      <button className="btn btn--go btn--big pad__send" disabled={tapped.length < n} onClick={() => onSubmit(answer(tapped))}>
+        {tapped.length < n ? `${tapped.length} von ${n} sortiert` : 'Abschicken'}
+      </button>
+    </>
+  )
+}
+
 // ── After answering ──────────────────────────────────────────────────────────
 
 /** A compact picture of an answer: the chosen options, the guessed number, or the number of cables. */
@@ -446,6 +494,19 @@ function Summary({ q, answer }: { q: QuestionView; answer: Answer }) {
       <p className="summary">
         <Icon name="plug" /> {wired} von {answer.pairs.length} Kabeln gesteckt
       </p>
+    )
+  }
+  if (answer.kind === 'order') {
+    if (q.kind !== 'order') return null
+    return (
+      <ol className="summary summary--order">
+        {answer.order.map((item, place) => (
+          <li key={place}>
+            <b>{place + 1}</b>
+            {item === -1 ? '–' : itemName(q.items[item], item)}
+          </li>
+        ))}
+      </ol>
     )
   }
   if (q.kind !== 'single' && q.kind !== 'multiple') return null
@@ -469,6 +530,9 @@ function Summary({ q, answer }: { q: QuestionView; answer: Answer }) {
     </ul>
   )
 }
+
+/** An item of an ordering question in a word: its text, or which picture it was. */
+const itemName = (item: Content | undefined, i: number): string => item?.text ?? `Bild ${letter(i)}`
 
 const HEADLINES: Record<Verdict, string[]> = {
   correct: ['Richtig!', 'Volltreffer!', 'Stark!', 'Sauber gelöst!'],
@@ -496,6 +560,9 @@ function Result({ state, q, verdict }: { state: PlayerState; q: QuestionView; ve
   } else if (solution?.kind === 'match' && submitted?.kind === 'match') {
     const right = solution.pairs.filter((target, i) => submitted.pairs[i] === target).length
     detail = `${right} von ${solution.pairs.length} richtig verkabelt.`
+  } else if (solution?.kind === 'order' && submitted?.kind === 'order') {
+    const right = solution.order.filter((item, place) => submitted.order[place] === item).length
+    detail = `${right} von ${solution.order.length} an der richtigen Stelle.`
   }
 
   return (
@@ -525,6 +592,15 @@ function Result({ state, q, verdict }: { state: PlayerState; q: QuestionView; ve
                 </li>
               ))}
             </ul>
+          ) : solution.kind === 'order' && q.kind === 'order' ? (
+            <ol className="result__pairs result__order">
+              {solution.order.map((item, place) => (
+                <li key={place} data-hit={(submitted?.kind === 'order' && submitted.order[place] === item) || undefined}>
+                  <b>{place + 1}</b>
+                  <span>{itemName(q.items[item], item)}</span>
+                </li>
+              ))}
+            </ol>
           ) : (
             <Summary q={q} answer={solution} />
           )}

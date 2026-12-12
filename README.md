@@ -1,8 +1,8 @@
 # kahluht
 
-Ein Live-Quiz für Gruppen: Ein Host eröffnet eine Lobby, das Publikum scannt den QR-Code und spielt am Handy mit, die Präsentation läuft auf dem Whiteboard oder Beamer. Es gibt genau ein festes Quiz, das im Code steht: das luhbots-Weihnachtsquiz mit 23 Fragen in zwei Kapiteln.
+Ein Live-Quiz für Gruppen: Ein Host eröffnet eine Lobby, das Publikum scannt den QR-Code und spielt am Handy mit, die Präsentation läuft auf dem Whiteboard oder Beamer. Zwei feste Quizze stehen im Code, der Host wählt in der Lobby: das luhbots-Weihnachtsquiz von der Feier-Liste (23 Fragen, zwei Kapitel) und „Frohe Botnachten“ (20 Fragen aus Website, GitHub und Turnierberichten, drei Kapitel).
 
-Fragetypen: eine Antwort, mehrere Antworten, Schätzfrage (auch auf logarithmischer Skala, etwa für Wahrscheinlichkeiten) und Zuordnung („Verkabeln“). Antworten können Text, Bilder oder Audioclips sein.
+Fragetypen: eine Antwort, mehrere Antworten, Schätzfrage (auch auf logarithmischer Skala, etwa für Wahrscheinlichkeiten), Zuordnung („Verkabeln“) und Reihenfolge. Antworten können Text, Bilder oder Audioclips sein.
 
 Wie du das Quiz online stellst, steht in [DEPLOY.md](DEPLOY.md).
 
@@ -50,11 +50,12 @@ Jede Frage bringt bis zu 1000 Punkte. Wer sofort antwortet, bekommt die volle Pu
 - **Mehrere Antworten:** Teilpunkte für jeden Treffer, Abzug für jede falsche Auswahl. Man kann auch nichts auswählen und „Keine davon“ abschicken.
 - **Schätzfrage:** Je näher, desto mehr. Außerhalb der Toleranz gibt es nichts. Auf logarithmischer Skala zählt, um welchen Faktor man danebenliegt: Bei der Rickroll-Frage bringt 1/100 statt 1/1000 noch die Hälfte.
 - **Verkabeln:** Anteil der richtigen Verbindungen.
+- **Reihenfolge:** Anteil der Einträge an der richtigen Stelle.
 - **Fangfrage:** Keine Option ist richtig. Punkte gibt es nur für „Keine davon“.
 
 ## Das Quiz ändern
 
-Alle Fragen stehen in [server/src/quiz.ts](server/src/quiz.ts), gruppiert in Kapitel. Die Typen am Anfang der Datei beschreiben, was jede Frageart braucht. Lösungen bleiben auf dem Server und werden erst bei der Auflösung an die Geräte geschickt.
+Die Quizze liegen in [server/src/quizzes/](server/src/quizzes/), eine Datei pro Quiz, gruppiert in Kapitel. Welche zur Auswahl stehen, legt `QUIZZES` in [server/src/quiz.ts](server/src/quiz.ts) fest; die Typen dort beschreiben, was jede Frageart braucht. Lösungen bleiben auf dem Server und werden erst bei der Auflösung an die Geräte geschickt.
 
 Ein paar Felder, die nicht selbsterklärend sind:
 

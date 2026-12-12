@@ -57,9 +57,14 @@ export function Host() {
         <form className="panel host__start" onSubmit={create}>
           <Wordmark className="host__logo" />
           <p className="tag">Host-Zentrale</p>
-          <h1>{info?.quizTitle ?? 'Quiz'}</h1>
+          <h1>{info?.quizzes.length === 1 ? info.quizzes[0]!.title : 'Quiz-Abend'}</h1>
           <p className="host__sub">
-            {info ? `${info.questionCount} Fragen` : 'Verbinde …'} · Du eröffnest eine Lobby, die anderen treten per QR-Code bei.
+            {!info
+              ? 'Verbinde …'
+              : info.quizzes.length === 1
+                ? `${info.quizzes[0]!.questionCount} Fragen`
+                : `${info.quizzes.length} Quizze zur Auswahl, welches läuft, entscheidest du in der Lobby`}{' '}
+            · Du eröffnest eine Lobby, die anderen treten per QR-Code bei.
           </p>
           {info?.passwordRequired && (
             <input
@@ -140,6 +145,26 @@ export function Host() {
                 ? 'Noch niemand da. Zeig den QR-Code!'
                 : `${players.length} ${players.length === 1 ? 'Spieler wartet' : 'Spieler warten'}`}
             </h2>
+          )}
+
+          {state?.phase === 'lobby' && info && info.quizzes.length > 1 && (
+            <div className="host__quizzes" role="radiogroup" aria-label="Welches Quiz?">
+              {info.quizzes.map((quiz) => (
+                <button
+                  key={quiz.id}
+                  className="host__quiz"
+                  role="radio"
+                  aria-checked={state.quizId === quiz.id}
+                  onClick={() => act({ type: 'quiz', id: quiz.id })}
+                >
+                  <b>{quiz.title}</b>
+                  <span>{quiz.blurb}</span>
+                  <small>
+                    {quiz.questionCount} Fragen · {quiz.chapters.join(' · ')}
+                  </small>
+                </button>
+              ))}
+            </div>
           )}
 
           {state?.phase === 'chapter' && state.chapter && (

@@ -58,11 +58,13 @@ type TileProps = {
   onPick?: () => void
   /** Shows an empty check ring while not picked: the sign that this tile is selected first and sent later. */
   selectable?: boolean
+  /** A place in an order, shown in the badge instead of the check. */
+  place?: number
   style?: CSSProperties
 }
 
 /** One answer option: a big key in the slot's colour, carrying the slot's shape. */
-export function Tile({ slot, content, mark, onPick, selectable, style }: TileProps) {
+export function Tile({ slot, content, mark, onPick, selectable, place, style }: TileProps) {
   const media = mediaOf(content)
   const name = content.text ?? `${media === 'image' ? 'Bild' : 'Signal'} ${letter(slot)}`
   const live = onPick !== undefined
@@ -94,7 +96,11 @@ export function Tile({ slot, content, mark, onPick, selectable, style }: TilePro
       <span className="tile__body">
         <ContentView content={content} label={name} />
       </span>
-      {mark === 'picked' || mark === 'right' ? (
+      {place !== undefined ? (
+        <span className="tile__check tile__check--place" key={`place-${place}`}>
+          {place}
+        </span>
+      ) : mark === 'picked' || mark === 'right' ? (
         <span className="tile__check" key="on">
           <Icon name="check" />
         </span>

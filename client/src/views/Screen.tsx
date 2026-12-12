@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
-import type { ChapterView, ChoiceView, HostState, QuestionView, Standing } from '../../../shared/protocol.ts'
+import type { ChapterView, ChoiceView, HostState, OrderView, QuestionView, Standing } from '../../../shared/protocol.ts'
 import { ChapterTitle, Confetti, Fuse, Qr, Seconds, Stage, Wordmark, type Tone } from '../components/Bits.tsx'
 import { Bot } from '../components/Bot.tsx'
 import { Gauge } from '../components/Gauge.tsx'
@@ -329,6 +329,7 @@ const KIND_ICON: Record<QuestionView['kind'], IconName> = {
   multiple: 'list',
   estimate: 'target',
   match: 'plug',
+  order: 'sort',
 }
 
 function Question({ state, q }: { state: HostState; q: QuestionView }) {
@@ -402,6 +403,8 @@ function Question({ state, q }: { state: HostState; q: QuestionView }) {
           )}
           {phase === 'reveal' && state.note && <Note text={state.note} />}
         </div>
+      ) : q.kind === 'order' ? (
+        <Order q={q} state={state} />
       ) : (
         <Choice q={q} state={state} />
       )}
@@ -474,6 +477,46 @@ function Choice({ q, state }: { q: ChoiceView; state: HostState }) {
           />
         ))}
       </div>
+    </div>
+  )
+}
+
+function Order({ q, state }: { q: OrderView; state: HostState }) {
+  const solution = state.phase === 'reveal' && state.solution?.kind === 'order' ? state.solution.order : null
+  const hits = state.stats?.kind === 'order' ? state.stats.hits : null
+  // Until the reveal the items stand as the players got them; then they line up in the right order.
+  const rows = solution ?? q.items.map((_, i) => i)
+
+  return (
+    <div className="order" data-revealed={solution ? true : undefined}>
+      <div className="order__list">
+        {solution ? (
+          <span className="order__end">{q.ends[0]}</span>
+        ) : (
+          <p className="order__how">
+            Sortiert wird am Handy: von <b>{q.ends[0]}</b> bis <b>{q.ends[1]}</b>
+          </p>
+        )}
+        <ol key={solution ? 'solved' : 'shown'} data-count={rows.length}>
+          {rows.map((item, place) => (
+            <li key={item} style={{ '--i': place } as CSSProperties}>
+              <Tile
+                slot={item}
+                content={q.items[item]!}
+                mark={solution ? 'right' : undefined}
+                place={solution ? place + 1 : undefined}
+              />
+              {solution && hits && (
+                <span className="order__hits">
+                  <b>{hits[place] ?? 0}</b>/{state.answered}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+        {solution && <span className="order__end">{q.ends[1]}</span>}
+      </div>
+      {solution && state.note && <Note text={state.note} />}
     </div>
   )
 }

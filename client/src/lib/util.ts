@@ -86,6 +86,7 @@ export const KIND_LABEL: Record<QuestionView['kind'], string> = {
   multiple: 'Mehrere Antworten',
   estimate: 'Schätzfrage',
   match: 'Verkabeln',
+  order: 'Reihenfolge',
 }
 
 export const KIND_HINT: Record<QuestionView['kind'], string> = {
@@ -93,4 +94,5 @@ export const KIND_HINT: Record<QuestionView['kind'], string> = {
   multiple: 'Es können mehrere Antworten stimmen – oder keine.',
   estimate: 'Je näher dran, desto mehr Punkte.',
   match: 'Verbinde, was zusammengehört.',
+  order: 'Bring alles in die richtige Reihenfolge.',
 }

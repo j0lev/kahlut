@@ -4,13 +4,15 @@ import { after, before, test } from 'node:test'
 import { io, type Socket } from 'socket.io-client'
 import type { ClientToServer, GameState, HostState, PlayerState, ServerToClient } from '../../shared/protocol.ts'
 import { createApp } from '../src/app.ts'
-import { QUIZ, validateQuiz, type Question, type Quiz } from '../src/quiz.ts'
+import { QUIZZES, validateQuiz, validateQuizzes, type Question, type Quiz } from '../src/quiz.ts'
 import { grade, sanitize } from '../src/scoring.ts'
 
 type Client = Socket<ServerToClient, ClientToServer>
 
 const quiz: Quiz = {
+  id: 'test',
   title: 'Test',
+  blurb: 'Alles einmal',
   chapters: [
     {
       title: 'Eins',
@@ -45,7 +47,7 @@ const quiz: Quiz = {
 }
 
 const TIMING = { introMs: 40, graceMs: 40, allInMs: 20 }
-const app = createApp({ quiz, timing: TIMING })
+const app = createApp({ quizzes: [quiz], timing: TIMING })
 let url = ''
 const sockets: Client[] = []
 
@@ -78,14 +80,17 @@ function connect<S extends GameState>(to = url) {
   return { socket, until, state: () => latest! }
 }
 
-test('the shipped quiz is valid', () => {
-  validateQuiz(QUIZ)
+test('the shipped quizzes are valid', () => {
+  validateQuizzes(QUIZZES)
 })
 
 test('quiz mistakes are caught before a game starts', () => {
-  const one = (q: Quiz['chapters'][number]['questions'][number]): Quiz => ({ title: 't', chapters: [{ title: 'c', questions: [q] }] })
-  assert.throws(() => validateQuiz({ title: 't', chapters: [] }), /no chapters/)
-  assert.throws(() => validateQuiz({ title: 't', chapters: [{ title: 'c', questions: [] }] }), /no questions/)
+  const bare = { id: 't', title: 't', blurb: '' }
+  const one = (q: Question): Quiz => ({ ...bare, chapters: [{ title: 'c', questions: [q] }] })
+  assert.throws(() => validateQuiz({ ...bare, chapters: [] }), /no chapters/)
+  assert.throws(() => validateQuiz({ ...bare, chapters: [{ title: 'c', questions: [] }] }), /no questions/)
+  assert.throws(() => validateQuiz(one({ kind: 'order', title: 'x', time: 5, items: [{ text: 'a' }] })), /2–6 items/)
+  assert.throws(() => validateQuizzes([quiz, { ...quiz, title: 'Kopie' }]), /share an id/)
   assert.throws(
     () => validateQuiz(one({ kind: 'single', title: 'x', time: 5, options: [{ text: 'a' }, { text: 'b' }] })),
     /exactly one correct/,
@@ -301,7 +306,7 @@ test('a full game: every question type, scoring, ranking, resume and kick', asyn
 })
 
 test('opening a lobby can be password protected', async () => {
-  const locked = createApp({ quiz, hostPassword: 'geheim' })
+  const locked = createApp({ quizzes: [quiz], hostPassword: 'geheim' })
   await new Promise<void>((resolve) => locked.http.listen(0, resolve))
   const socket: Client = io(`http://localhost:${(locked.http.address() as AddressInfo).port}`, { transports: ['websocket'] })
   try {
@@ -314,9 +319,11 @@ test('opening a lobby can be password protected', async () => {
   }
 })
 
-test('trick questions, odds on a log scale and notes', async () => {
+test('choosing a quiz in the lobby, trick questions, odds on a log scale, ordering and notes', async () => {
   const extras: Quiz = {
+    id: 'extras',
     title: 'Extras',
+    blurb: 'Sonderfälle',
     chapters: [
       {
         title: 'Nur eins',
@@ -341,11 +348,18 @@ test('trick questions, odds on a log scale and notes', async () => {
             answer: 1000,
             tolerance: 2,
           },
+          {
+            kind: 'order',
+            title: 'order',
+            time: 5,
+            items: [{ text: 'erstens' }, { text: 'zweitens' }, { text: 'drittens' }, { text: 'viertens' }],
+            ends: ['früh', 'spät'],
+          },
         ],
       },
     ],
   }
-  const other = createApp({ quiz: extras, timing: TIMING })
+  const other = createApp({ quizzes: [quiz, extras], timing: TIMING })
   await new Promise<void>((resolve) => other.http.listen(0, resolve))
   const to = `http://localhost:${(other.http.address() as AddressInfo).port}`
   try {
@@ -358,8 +372,24 @@ test('trick questions, odds on a log scale and notes', async () => {
     assert.equal((await bob.socket.emitWithAck('player:join', { pin: created.pin, name: 'Bob' })).ok, true)
     await host.until((s) => s.players.length === 2, 'two players')
 
+    // A lobby starts with the first quiz. While nobody plays yet, the host can pick another.
+    const info = await host.socket.emitWithAck('server:info')
+    assert.deepEqual(
+      info.quizzes.map((q) => [q.id, q.title, q.questionCount]),
+      [
+        ['test', 'Test', 5],
+        ['extras', 'Extras', 3],
+      ],
+    )
+    assert.equal(host.state().quizId, 'test')
+    host.socket.emit('host:action', { type: 'quiz', id: 'nope' })
+    host.socket.emit('host:action', { type: 'quiz', id: 'extras' })
+    await host.until((s) => s.quizId === 'extras', 'quiz switched')
+    assert.equal((await ada.until((s) => s.quizTitle === 'Extras', 'players see the switch')).questionCount, 3)
+
     host.socket.emit('host:action', { type: 'next' })
     await host.until((s) => s.phase === 'chapter', 'chapter card')
+    host.socket.emit('host:action', { type: 'quiz', id: 'test' })
     host.socket.emit('host:action', { type: 'next' })
 
     // The trick question: no option is right, so only picking nothing scores, and the note comes with the reveal.
@@ -397,6 +427,36 @@ test('trick questions, odds on a log scale and notes', async () => {
     assert.ok(bobOdds.result!.points > 250 && bobOdds.result!.points <= 500, 'one power of ten off with a tolerance of two: half')
     const stats = (await host.until((s) => s.phase === 'reveal' && s.question?.index === 1, 'host reveal 2')).stats
     assert.deepEqual(stats?.kind === 'estimate' && stats.closest.map((g) => g.name), ['Ada', 'Bob'])
+
+    // Ordering: the items come shuffled, and every item in its right place is worth a share.
+    host.socket.emit('host:action', { type: 'next' })
+    await host.until((s) => s.phase === 'leaderboard', 'leaderboard 2')
+    host.socket.emit('host:action', { type: 'next' })
+    const sorting = await host.until((s) => s.phase === 'answering' && s.question?.index === 2, 'host answering 3')
+    assert.equal(sorting.quizId, 'extras', 'no switching once the quiz runs')
+    const shown = sorting.question
+    const solution = sorting.solution
+    assert.ok(shown?.kind === 'order' && solution?.kind === 'order')
+    assert.deepEqual(shown.ends, ['früh', 'spät'])
+    const right = solution.order
+    assert.deepEqual(
+      right.map((i) => shown.items[i]?.text),
+      ['erstens', 'zweitens', 'drittens', 'viertens'],
+    )
+    assert.notDeepEqual(right, [0, 1, 2, 3], 'shown shuffled')
+    const twice = [right[0]!, right[0]!, -1, -1]
+    assert.equal((await ada.socket.emitWithAck('player:answer', { index: 2, answer: { kind: 'order', order: twice } })).ok, false)
+    await ada.socket.emitWithAck('player:answer', { index: 2, answer: { kind: 'order', order: right } })
+    const swapped = [right[0]!, right[1]!, right[3]!, right[2]!]
+    await bob.socket.emitWithAck('player:answer', { index: 2, answer: { kind: 'order', order: swapped } })
+    assert.equal((await ada.until((s) => s.phase === 'reveal' && s.question?.index === 2, 'reveal 3')).result?.verdict, 'correct')
+    const bobSorted = await bob.until((s) => s.phase === 'reveal' && s.question?.index === 2, 'reveal 3')
+    assert.equal(bobSorted.result?.verdict, 'partial')
+    assert.ok(bobSorted.result!.points > 250 && bobSorted.result!.points <= 500, 'two of four places: half')
+    assert.deepEqual(
+      (await host.until((s) => s.phase === 'reveal' && s.question?.index === 2, 'host reveal 3')).stats,
+      { kind: 'order', hits: [2, 2, 1, 1], perfect: 1 },
+    )
   } finally {
     await other.close()
   }

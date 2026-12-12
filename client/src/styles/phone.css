@@ -457,6 +457,33 @@
   font: 800 1.05rem/1.2 var(--body);
 }
 
+.summary--order {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 14rem;
+  font-size: 0.98rem;
+  text-align: left;
+}
+
+.summary--order li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.summary--order b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--go);
+  color: var(--ink);
+  font: 900 0.9rem/1 var(--display);
+}
+
 .summary--number {
   font: 900 2.2rem/1 var(--display);
   letter-spacing: -0.04em;
@@ -516,6 +543,15 @@
 
 .result__pairs li[data-hit] {
   background: #d5f3d9;
+}
+
+.result__order li {
+  grid-template-columns: 1.4rem 1fr;
+}
+
+.result__order b {
+  font: 900 1rem/1 var(--display);
+  text-align: center;
 }
 
 .result__pairs .icon {

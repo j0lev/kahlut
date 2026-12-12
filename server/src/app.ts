@@ -3,10 +3,11 @@ import { createServer } from 'node:http'
 import { Server } from 'socket.io'
 import type { Ack, ClientToServer, HostAction, ServerToClient } from '../../shared/protocol.ts'
 import { DEFAULT_TIMING, Game, type Send, type Timing } from './game.ts'
-import { QUIZ, questionsOf, validateQuiz, type Quiz } from './quiz.ts'
+import { infoOf, QUIZZES, validateQuizzes, type Quiz } from './quiz.ts'
 
 export type AppOptions = {
-  quiz?: Quiz
+  /** The quizzes hosts can choose from; a new lobby starts with the first. */
+  quizzes?: Quiz[]
   timing?: Timing
   /** If set, opening a lobby needs this password. */
   hostPassword?: string
@@ -27,10 +28,11 @@ const fail = (error: string): Ack<never> => ({ ok: false, error })
 const isFn = (f: unknown): f is (...args: never[]) => void => typeof f === 'function'
 
 export function createApp(options: AppOptions = {}) {
-  const quiz = options.quiz ?? QUIZ
+  const quizzes = options.quizzes ?? QUIZZES
   const timing = options.timing ?? DEFAULT_TIMING
   const hostPassword = options.hostPassword ?? ''
-  validateQuiz(quiz)
+  validateQuizzes(quizzes)
+  const catalogue = quizzes.map(infoOf)
 
   const games = new Map<string, Game>()
 
@@ -74,7 +76,7 @@ export function createApp(options: AppOptions = {}) {
 
     socket.on('server:info', (ack) => {
       if (!isFn(ack)) return
-      ack({ passwordRequired: hostPassword !== '', quizTitle: quiz.title, questionCount: questionsOf(quiz).length })
+      ack({ passwordRequired: hostPassword !== '', quizzes: catalogue })
     })
 
     socket.on('pin:check', (p, ack) => {
@@ -90,7 +92,7 @@ export function createApp(options: AppOptions = {}) {
       if (hostPassword && p?.password !== hostPassword) return ack(fail('Falsches Passwort.'))
       if (games.size >= MAX_GAMES) return ack(fail('Gerade sind zu viele Lobbys offen.'))
       leaveCurrent()
-      const created = new Game(newPin(), quiz, send, timing)
+      const created = new Game(newPin(), quizzes[0]!, send, timing)
       games.set(created.pin, created)
       socket.data = { pin: created.pin, role: 'host' }
       ack({ ok: true, pin: created.pin, hostKey: created.hostKey })
@@ -110,8 +112,13 @@ export function createApp(options: AppOptions = {}) {
     socket.on('host:action', (action: HostAction) => {
       const current = game()
       if (!current || socket.data.role !== 'host' || typeof action?.type !== 'string') return
-      if (action.type === 'close') closeGame(current)
-      else current.act(action)
+      if (action.type === 'close') return closeGame(current)
+      if (action.type === 'quiz') {
+        const chosen = quizzes.find((q) => q.id === action.id)
+        if (chosen) current.useQuiz(chosen)
+        return
+      }
+      current.act(action)
     })
 
     socket.on('player:join', (p, ack) => {

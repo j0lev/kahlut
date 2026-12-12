@@ -85,10 +85,10 @@ export class Game {
   /** Last moment a host was connected; lets abandoned games be cleaned up. */
   hostSeenAt = Date.now()
 
-  private readonly quiz: Quiz
-  private readonly questions: Question[]
+  private quiz!: Quiz
+  private questions: Question[] = []
   /** Where each chapter starts in `questions`, in order. */
-  private readonly chapterStarts: number[]
+  private chapterStarts: number[] = []
   private readonly send: Send
   private readonly timing: Timing
 
@@ -109,6 +109,23 @@ export class Game {
 
   constructor(pin: string, quiz: Quiz, send: Send, timing: Timing = DEFAULT_TIMING) {
     this.pin = pin
+    this.send = send
+    this.timing = timing
+    this.load(quiz)
+  }
+
+  get quizId(): string {
+    return this.quiz.id
+  }
+
+  /** Switches to another quiz. Only in the lobby, before anything was played. */
+  useQuiz(quiz: Quiz): void {
+    if (this.phase !== 'lobby' || quiz === this.quiz) return
+    this.load(quiz)
+    this.pushAll()
+  }
+
+  private load(quiz: Quiz): void {
     this.quiz = quiz
     this.questions = questionsOf(quiz)
     let first = 0
@@ -117,8 +134,6 @@ export class Game {
       first += c.questions.length
       return start
     })
-    this.send = send
-    this.timing = timing
     this.dealLayouts()
   }
 
@@ -236,8 +251,9 @@ export class Game {
         return this.kick(action.playerId)
       case 'restart':
         return this.restart()
+      case 'quiz':
       case 'close':
-        return // handled by the registry, which owns the game's lifetime
+        return // handled by the registry, which owns the quizzes and the game's lifetime
     }
   }
 
@@ -358,7 +374,7 @@ export class Game {
     const subs = [...this.submissions].map(([id, sub]) => ({ player: this.players.get(id), answer: sub.answer }))
     const solution = solve(q, this.layout())
 
-    if (solution.kind === 'choice' && q.kind !== 'estimate' && q.kind !== 'match') {
+    if (solution.kind === 'choice' && (q.kind === 'single' || q.kind === 'multiple')) {
       const counts = q.options.map(() => 0)
       let none = 0
       for (const { answer } of subs) {
@@ -381,20 +397,22 @@ export class Game {
       }
     }
 
-    const pairs = solution.kind === 'match' ? solution.pairs : []
-    const hits = pairs.map(() => 0)
+    // Matching and ordering both fill slots: who got which slot right, and who got all of them.
+    const target = solution.kind === 'match' ? solution.pairs : solution.kind === 'order' ? solution.order : []
+    const hits = target.map(() => 0)
     let perfect = 0
     for (const { answer } of subs) {
-      if (answer.kind !== 'match') continue
+      const given = answer.kind === 'match' ? answer.pairs : answer.kind === 'order' ? answer.order : null
+      if (!given) continue
       let right = 0
-      pairs.forEach((target, left) => {
-        if (answer.pairs[left] !== target) return
-        hits[left]!++
+      target.forEach((want, slot) => {
+        if (given[slot] !== want) return
+        hits[slot]!++
         right++
       })
-      if (right === pairs.length) perfect++
+      if (right === target.length) perfect++
     }
-    return { kind: 'match', hits, perfect }
+    return { kind: solution.kind === 'order' ? 'order' : 'match', hits, perfect }
   }
 
   // ── housekeeping ───────────────────────────────────────────────────────────
@@ -435,7 +453,9 @@ export class Game {
   }
 
   private dealLayouts(): void {
-    this.layouts = this.questions.map((q) => (q.kind === 'match' ? shuffled(q.pairs.length) : null))
+    this.layouts = this.questions.map((q) =>
+      q.kind === 'match' ? shuffled(q.pairs.length) : q.kind === 'order' ? shuffled(q.items.length) : null,
+    )
   }
 
   private current(): Question | null {
@@ -491,6 +511,14 @@ export class Game {
         kind: 'match',
         left: q.pairs.map((p) => p.left),
         right: layout.map((pair) => q.pairs[pair]!.right),
+      }
+    }
+    if (q.kind === 'order') {
+      return {
+        ...base,
+        kind: 'order',
+        items: this.layout()!.map((item) => q.items[item]!),
+        ends: q.ends ?? ['zuerst', 'zuletzt'],
       }
     }
     return {
@@ -552,6 +580,7 @@ export class Game {
     return {
       role: 'host',
       ...this.base(),
+      quizId: this.quiz.id,
       players: this.standings(),
       answered: this.submissions.size,
       solution: q && this.questionShown ? solve(q, this.layout()) : null,

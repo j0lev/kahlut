@@ -31,9 +31,11 @@ export type EstimateView = QuestionBase & {
   unit?: string
 }
 export type MatchView = QuestionBase & { kind: 'match'; left: Content[]; right: Content[] }
+/** Items in shuffled order, to be put in the right one. ends: what the first and the last place stand for. */
+export type OrderView = QuestionBase & { kind: 'order'; items: Content[]; ends: [string, string] }
 
 /** A question as players may see it: no hint of the solution. */
-export type QuestionView = ChoiceView | EstimateView | MatchView
+export type QuestionView = ChoiceView | EstimateView | MatchView | OrderView
 
 /** The chapter the current question belongs to. Questions are numbered across the whole quiz. */
 export type ChapterView = {
@@ -51,6 +53,8 @@ export type Answer =
   | { kind: 'estimate'; value: number }
   /** pairs[leftIndex] = position in the right column, -1 = not wired */
   | { kind: 'match'; pairs: number[] }
+  /** order[place] = index of the item as shown, -1 = place still empty */
+  | { kind: 'order'; order: number[] }
 
 export type Verdict = 'correct' | 'partial' | 'wrong' | 'none'
 
@@ -60,6 +64,8 @@ export type Stats =
   | { kind: 'estimate'; guesses: number[]; closest: { name: string; value: number }[] }
   /** hits[leftIndex] = players who wired that item correctly */
   | { kind: 'match'; hits: number[]; perfect: number }
+  /** hits[place] = players who put the right item in that place */
+  | { kind: 'order'; hits: number[]; perfect: number }
 
 export type Standing = {
   id: string
@@ -91,6 +97,8 @@ type StateBase = {
 
 export type HostState = StateBase & {
   role: 'host'
+  /** Which of the server's quizzes this lobby plays. */
+  quizId: string
   players: Standing[]
   answered: number
   solution: Answer | null
@@ -118,13 +126,18 @@ export type HostAction =
   /** Advance: start the quiz, leave a chapter's title card, skip the intro, close answering, show the leaderboard, next question. */
   | { type: 'next' }
   | { type: 'kick'; playerId: string }
+  /** Play another of the server's quizzes. Only in the lobby. */
+  | { type: 'quiz'; id: string }
   /** Back to the lobby with the same PIN and players, scores reset. */
   | { type: 'restart' }
   | { type: 'close' }
 
 export type Ack<T = unknown> = ({ ok: true } & T) | { ok: false; error: string }
 
-export type ServerInfo = { passwordRequired: boolean; quizTitle: string; questionCount: number }
+/** One of the quizzes a host can choose from. */
+export type QuizInfo = { id: string; title: string; blurb: string; questionCount: number; chapters: string[] }
+
+export type ServerInfo = { passwordRequired: boolean; quizzes: QuizInfo[] }
 
 export interface ClientToServer {
   'server:info': (ack: (info: ServerInfo) => void) => void

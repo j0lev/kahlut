@@ -22,7 +22,7 @@ Die Beschriftungen in den Dashboards ändern sich ab und zu ein wenig. Wenn ein 
 
 ## 1. Code auf GitHub
 
-Leg das Repository **privat** an. Die Lösungen aller Fragen stehen im Code ([server/src/quiz.ts](server/src/quiz.ts)), in einem öffentlichen Repository könnte sie jeder vorher nachlesen. Render und Cloudflare kommen trotzdem dran, du gibst ihnen beim Verbinden Zugriff.
+Leg das Repository **privat** an. Die Lösungen aller Fragen stehen im Code ([server/src/quizzes/](server/src/quizzes/)), in einem öffentlichen Repository könnte sie jeder vorher nachlesen. Render und Cloudflare kommen trotzdem dran, du gibst ihnen beim Verbinden Zugriff.
 
 Im Projektordner:
 
@@ -103,7 +103,7 @@ git push
 
 **Adresse:** Sie steht im Worker unter **Settings → Domains & Routes** beim Eintrag `workers.dev`, etwa `https://kahluht.<dein-konto>.workers.dev`. Ist der Eintrag ausgeschaltet, dort einschalten.
 
-**Prüfen:** `https://kahluht.<dein-konto>.workers.dev/host` öffnen. Oben steht der Quiz-Titel und „23 Fragen“. Steht dort länger „Verbinde …“, sieh dir Abschnitt 6 an.
+**Prüfen:** `https://kahluht.<dein-konto>.workers.dev/host` öffnen. Dort steht „2 Quizze zur Auswahl“. Steht dort länger „Verbinde …“, sieh dir Abschnitt 6 an.
 
 ## 4. Nur Verbindungen von deiner Seite erlauben (optional)
 
@@ -136,7 +136,7 @@ Teste einmal im WLAN, in dem die Feier stattfindet. Manche Gast-WLANs blockieren
 Fragen ändern, committen, pushen:
 
 ```bash
-git add server/src/quiz.ts
+git add server/src/quizzes
 git commit -m "Fragen angepasst"
 git push
 ```

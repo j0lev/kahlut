@@ -145,6 +145,10 @@
   animation: none;
 }
 
+.tile__check--place {
+  font: 900 1.1rem/1 var(--display);
+}
+
 .tile__check .icon {
   width: 60%;
   height: 60%;

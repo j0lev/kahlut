@@ -840,6 +840,122 @@
   font: 900 2rem/1 var(--display);
 }
 
+/* ── Order on the big screen ───────────────────────────────────────────────── */
+
+.order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.order__list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+  width: min(62rem, 100%);
+}
+
+.order__how {
+  font: 600 1.5rem/1.3 var(--body);
+  text-align: center;
+  opacity: 0.75;
+}
+
+.order__end {
+  align-self: flex-start;
+  padding: 0.25rem 0.8rem;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.12);
+  font: 600 1.1rem/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: rise 0.4s var(--out) backwards;
+}
+
+.order__end:last-child {
+  animation-delay: 0.9s;
+}
+
+.order ol {
+  display: grid;
+  gap: 1rem;
+}
+
+.order li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.order .tile {
+  --drop: 0.55rem;
+  gap: 1.2rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 1.2rem;
+  animation: tile-in 0.5s var(--pop) backwards;
+  animation-delay: calc(0.2s + var(--i) * 90ms);
+}
+
+.order[data-revealed] .tile {
+  animation: order-in 0.55s var(--pop) backwards;
+  animation-delay: calc(0.2s + var(--i) * 0.15s);
+}
+
+.order .tile__glyph {
+  width: 2.8rem;
+  height: 2.8rem;
+}
+
+.order .media-text {
+  font-size: 1.9rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.order ol[data-count='6'] .media-text {
+  font-size: 1.6rem;
+}
+
+.order .tile__check {
+  top: 50%;
+  right: auto;
+  left: -1.6rem;
+  width: 3rem;
+  height: 3rem;
+  margin-top: -1.5rem;
+  font-size: 1.5rem;
+}
+
+.order[data-revealed] .tile {
+  margin-left: 1.6rem;
+  padding-left: 2.6rem;
+}
+
+.order__hits {
+  min-width: 5.5rem;
+  font: 700 1.3rem/1 var(--body);
+  opacity: 0.8;
+  animation: rise 0.4s var(--out) backwards;
+  animation-delay: calc(0.6s + var(--i) * 0.15s);
+}
+
+.order__hits b {
+  color: var(--go);
+  font: 900 2rem/1 var(--display);
+}
+
+@keyframes order-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.2rem) scale(0.97);
+  }
+}
+
 /* ── Note ──────────────────────────────────────────────────────────────────── */
 
 /* The quiz robot comments on the solution once the right answer has landed. */

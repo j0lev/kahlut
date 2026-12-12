@@ -44,6 +44,9 @@ export const PHASE_LABEL: Record<HostState['phase'], string> = {
 /** The solution in a line of text, for the host's eyes only. */
 export function solutionText(q: QuestionView, solution: Answer): string {
   if (solution.kind === 'estimate') return q.kind === 'estimate' ? estimateText(q, solution.value) : String(solution.value)
+  if (solution.kind === 'order') {
+    return solution.order.map((item, place) => `${place + 1}. ${q.kind === 'order' ? (q.items[item]?.text ?? letter(item)) : letter(item)}`).join(' · ')
+  }
   if (solution.kind === 'match') {
     return solution.pairs.map((target, i) => `${letter(i)} → ${q.kind === 'match' ? (q.right[target]?.text ?? target + 1) : target + 1}`).join(' · ')
   }
