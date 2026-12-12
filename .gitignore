@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.local
+.wrangler/
+
+# Source notes for the questions; the quiz itself is in server/src/quiz.ts
+Fragen weihnachtsfeier.pdf

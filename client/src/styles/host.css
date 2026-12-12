@@ -1,0 +1,289 @@
+/* The host's control desk. */
+
+.host {
+  padding: max(1rem, env(safe-area-inset-top)) clamp(1rem, 3vw, 2.5rem) 2.5rem;
+}
+
+.host--start {
+  display: grid;
+  place-items: center;
+}
+
+.host__logo {
+  font-size: 1.7rem;
+}
+
+.host__start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  width: min(100%, 30rem);
+  padding: 2rem;
+  animation: rise 0.5s var(--out) backwards;
+}
+
+.host__start h1 {
+  font: 900 2rem/1.05 var(--display);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.host__start .tag,
+.host__now .tag,
+.host__join .tag,
+.host__players > .tag {
+  color: #666;
+}
+
+.host__sub {
+  color: #444;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.host__start .btn,
+.host__start .field {
+  align-self: stretch;
+}
+
+.host__start .link {
+  align-self: center;
+}
+
+.host__start .home__error {
+  align-self: stretch;
+  min-height: 0;
+}
+
+.host__start .home__error:empty {
+  display: none;
+}
+
+.host__bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto 1.4rem;
+}
+
+.host__bar .tag {
+  opacity: 0.6;
+}
+
+.host__close {
+  margin-left: auto;
+}
+
+.host__grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr);
+  grid-template-areas:
+    'join now'
+    'join players';
+  align-items: start;
+  gap: 1.6rem 1.4rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.host__grid > .panel {
+  animation: rise 0.5s var(--out) backwards;
+}
+
+.host__join {
+  grid-area: join;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.host__pin {
+  color: var(--blue);
+  font: 900 2.9rem/1 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.host__url {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.7rem;
+  background: #eef1f4;
+  color: #333;
+  font: 600 0.78rem/1.3 var(--mono);
+  text-align: left;
+  word-break: break-all;
+}
+
+.host__url:hover {
+  background: #e2e7ec;
+}
+
+.host__present {
+  margin-top: 0.4rem;
+}
+
+.host__note {
+  color: #555;
+  font: 500 0.85rem/1.5 var(--body);
+}
+
+.host__now {
+  grid-area: now;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  animation-delay: 0.08s !important;
+}
+
+.host__now h2 {
+  font: 800 1.5rem/1.2 var(--body);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.host__qno {
+  margin-right: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--ink);
+  color: #fff;
+  font: 700 0.8rem/1 var(--mono);
+  vertical-align: middle;
+}
+
+.host__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.panel .pill {
+  background: #eef1f4;
+  box-shadow: none;
+}
+
+.host__peek {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.9rem;
+  border: 0.14rem dashed #b4bec9;
+  border-radius: 0.8rem;
+  text-align: left;
+}
+
+.host__peek b {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.host__peek i {
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+.host__actions {
+  display: flex;
+  margin-top: 0.3rem;
+}
+
+.host__actions .btn {
+  flex: 1;
+}
+
+.host__players {
+  grid-area: players;
+  animation-delay: 0.16s !important;
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.2rem 1rem;
+  margin-top: 0.7rem;
+}
+
+.roster li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.1rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+}
+
+.roster li:hover {
+  background: #eef1f4;
+}
+
+.roster li[data-offline] > :not(.roster__kick) {
+  opacity: 0.45;
+}
+
+.roster .bot {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.roster__rank {
+  width: 1.5rem;
+  color: var(--steel);
+  font: 700 0.8rem var(--mono);
+  text-align: right;
+}
+
+.roster__rank:empty {
+  display: none;
+}
+
+.roster__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roster__off {
+  font: 600 0.7rem var(--mono);
+}
+
+.roster__score {
+  font: 700 0.85rem var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.roster__kick {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.5rem;
+  color: var(--steel);
+}
+
+.roster__kick:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.roster__kick .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .host__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'now'
+      'join'
+      'players';
+  }
+}

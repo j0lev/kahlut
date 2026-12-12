@@ -1,0 +1,625 @@
+/* Parts used on phone and big screen alike: answer tiles, audio clips, the wiring board, the estimate scale. */
+
+/* ── Answer tile ───────────────────────────────────────────────────────────── */
+
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  min-height: 0;
+  margin-bottom: var(--drop);
+  padding: 0.85rem 1.1rem;
+  border-radius: 1.15rem;
+  background: var(--face);
+  color: var(--text);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--side), 0 var(--drop) 0 var(--line) var(--ink);
+  transition: transform 0.09s, box-shadow 0.09s, opacity 0.5s, filter 0.5s;
+  user-select: none;
+}
+
+.tile--live {
+  cursor: pointer;
+}
+
+.tile--live:active {
+  transform: translateY(calc(var(--drop) - 0.08rem));
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 0.08rem 0 var(--side), 0 0.08rem 0 var(--line) var(--ink);
+}
+
+.tile__tag {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+}
+
+.tile__glyph {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.tile__letter {
+  font: 900 1.15rem/1 var(--display);
+}
+
+.tile__body {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.media-text {
+  font: 800 1.15rem/1.15 var(--body);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* A picture as the answer: the tile becomes a frame around a white card. */
+.tile[data-media='image'] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.6rem;
+}
+
+.tile[data-media='image'] .tile__tag {
+  padding: 0.1rem 0.2rem 0;
+}
+
+.tile[data-media='image'] .tile__glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.tile[data-media='image'] .tile__body {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.media-image {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  padding: 0.5rem;
+  border-radius: 0.7rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.12rem rgb(26 26 26 / 0.16);
+}
+
+.media-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* What the tile is marked as: chosen by the player, or right / not right at the reveal. */
+.tile[data-mark='picked'] {
+  outline: 0.28rem solid #fff;
+  outline-offset: 0.18rem;
+}
+
+.tile[data-mark='right'] {
+  outline: 0.34rem solid var(--go);
+  outline-offset: 0.22rem;
+  animation: right 0.7s var(--pop) 0.9s backwards;
+}
+
+.tile[data-mark='faded'] {
+  opacity: 0.25;
+  filter: saturate(0.3);
+  transition-delay: 0.9s;
+}
+
+.tile__check {
+  position: absolute;
+  top: -0.7rem;
+  right: -0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--line) var(--ink);
+  animation: pop-in 0.3s var(--pop) backwards;
+}
+
+.tile[data-mark='right'] .tile__check {
+  background: var(--go);
+  animation-delay: 0.9s;
+}
+
+.tile[data-mark='picked'] .tile__check {
+  background: var(--go);
+}
+
+.tile__check--empty {
+  animation: none;
+}
+
+.tile__check .icon {
+  width: 60%;
+  height: 60%;
+}
+
+@keyframes right {
+  from { transform: scale(0.94); outline-color: transparent; }
+  60% { transform: scale(1.04); }
+}
+
+/* ── Audio clip ────────────────────────────────────────────────────────────── */
+
+.clip {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem;
+  border-radius: 99rem;
+  background: rgb(0 0 0 / 0.16);
+}
+
+.clip__button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  transition: transform 0.15s var(--pop);
+}
+
+.clip__button:active {
+  transform: scale(0.88);
+}
+
+.clip__button .icon {
+  width: 42%;
+  height: 42%;
+}
+
+.clip__bars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  height: 1.9rem;
+  margin-right: 1rem;
+}
+
+.clip__bars i {
+  width: 12%;
+  max-width: 0.5rem;
+  height: 100%;
+  border-radius: 99rem;
+  background: currentColor;
+  opacity: 0.4;
+  transform: scaleY(0.25);
+}
+
+.clip[data-playing] .clip__bars i {
+  opacity: 1;
+  animation: eq 0.6s ease-in-out infinite alternate;
+}
+
+.clip[data-playing] .clip__button {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--line) var(--ink);
+}
+
+/* ── Chip: a small stand-in for an answer ──────────────────────────────────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.6rem;
+  border-radius: 0.8rem;
+  background: var(--face);
+  color: var(--text);
+  font: 800 1rem/1.15 var(--body);
+  text-align: left;
+  box-shadow: 0 0 0 var(--line) var(--ink);
+}
+
+.chip svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.chip img {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0.15rem;
+  border-radius: 0.4rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+/* ── Wiring board ──────────────────────────────────────────────────────────── */
+
+.wiring {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  column-gap: 20%;
+  flex: 1;
+  min-height: 0;
+}
+
+.wiring__col {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.wiring__col li {
+  min-height: 0;
+  animation: rise 0.4s var(--out) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.wiring__cables {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cable path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.4s var(--out) forwards;
+}
+
+.cable__rim {
+  stroke: #000;
+  stroke-width: 1rem;
+}
+
+.cable__core {
+  stroke: var(--face);
+  stroke-width: 0.56rem;
+}
+
+.plug {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  min-height: 3.3rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.9rem;
+  font: 800 1rem/1.15 var(--body);
+  user-select: none;
+}
+
+.wiring[data-live] .plug {
+  cursor: pointer;
+}
+
+.plug--left {
+  background: var(--face);
+  color: var(--text);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--side);
+}
+
+.plug--right {
+  background: #2e2e2e;
+  color: #fff;
+  box-shadow: inset 0 0 0 0.14rem rgb(255 255 255 / 0.22);
+  transition: box-shadow 0.2s;
+}
+
+.plug--right[data-wired] {
+  box-shadow: inset 0 0 0 0.24rem var(--face);
+}
+
+.plug__body {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.plug .media-text {
+  font: inherit;
+}
+
+.plug .media-image {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.2rem;
+}
+
+.plug__letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.2);
+  font: 900 0.9rem/1 var(--display);
+}
+
+.plug--right .plug__letter {
+  background: var(--face);
+  color: var(--text);
+  animation: pop-in 0.25s var(--pop);
+}
+
+/* Where a cable ends. Sits on the item's inner edge, above the cables. */
+.plug__socket {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: -0.52rem;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 0.2rem #fff;
+}
+
+.plug--left .plug__socket {
+  right: -0.52rem;
+}
+
+.plug--right .plug__socket {
+  left: -0.52rem;
+}
+
+.plug[data-wired] .plug__socket {
+  background: var(--face);
+}
+
+.plug--left[data-active] {
+  outline: 0.25rem solid #fff;
+  outline-offset: 0.2rem;
+}
+
+.plug--left[data-active] .plug__socket {
+  animation: ping 1s ease-out infinite;
+}
+
+.plug__hits {
+  position: absolute;
+  top: -0.9em;
+  right: 1.4em;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.35em 0.8em;
+  border-radius: 99rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 0.16rem var(--ink);
+  font: 700 0.56em/1 var(--mono);
+  animation: pop-in 0.4s var(--pop) backwards;
+  animation-delay: calc(0.9s + var(--i) * 0.35s);
+}
+
+/* ── Estimate scale ────────────────────────────────────────────────────────── */
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  padding: 0 5rem;
+}
+
+.gauge__field {
+  position: relative;
+  height: 15rem;
+}
+
+.gauge__probe {
+  position: absolute;
+  bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  margin-left: -3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font: 900 3.4rem/1 var(--display);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--blue);
+  animation: probe 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes probe {
+  from { left: 6%; transform: rotate(-12deg); }
+  to { left: 94%; transform: rotate(12deg); }
+}
+
+.gauge__dot {
+  position: absolute;
+  bottom: calc(0.9rem + var(--level) * 1.85rem);
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: -0.8rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 var(--line) var(--ink);
+  animation: drop-in 0.5s var(--pop) backwards;
+  animation-delay: calc(min(var(--i), 40) * 45ms);
+}
+
+.gauge__flag {
+  position: absolute;
+  top: 0;
+  bottom: -1.4rem;
+  width: 0.4rem;
+  margin-left: -0.2rem;
+  border-radius: 99rem;
+  background: var(--go);
+  transform-origin: bottom;
+  animation: grow 0.5s var(--pop) 1.4s backwards;
+}
+
+.gauge__flag b {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 0.5rem 1.2rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--go);
+  color: var(--ink);
+  font: 900 3rem/1 var(--display);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--go-lo);
+}
+
+.gauge__axis {
+  position: relative;
+  height: 1.4rem;
+  margin-bottom: 4.2rem;
+  border-radius: 99rem;
+  background: #fff;
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--blue);
+}
+
+.gauge__tick {
+  position: absolute;
+  top: 2.9rem;
+  font: 700 1.4rem/1 var(--mono);
+  white-space: nowrap;
+  opacity: 0.8;
+  transform: translateX(-50%);
+}
+
+.gauge__tick::before {
+  content: '';
+  position: absolute;
+  top: -0.95rem;
+  left: 50%;
+  width: 0.2rem;
+  height: 0.6rem;
+  margin-left: -0.1rem;
+  background: currentColor;
+}
+
+.gauge__tick:first-child {
+  transform: none;
+}
+
+.gauge__tick:first-child::before {
+  left: 0.7rem;
+}
+
+.gauge__tick:last-child {
+  transform: translateX(-100%);
+}
+
+.gauge__tick:last-child::before {
+  left: auto;
+  right: 0.7rem;
+}
+
+.gauge__closest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.gauge__winner {
+  --side: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 1.2rem 0.5rem 0.6rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  color: var(--ink);
+  font: 800 1.5rem/1 var(--body);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--side);
+  animation: pop-in 0.4s var(--pop) backwards;
+  animation-delay: calc(2s + var(--i) * 0.25s);
+}
+
+.gauge__winner:nth-child(2) {
+  --side: var(--go-lo);
+  background: var(--go);
+}
+
+.gauge__winner b {
+  font-family: var(--mono);
+  opacity: 0.65;
+}
+
+/* ── Keycap titles ─────────────────────────────────────────────────────────── */
+
+/* A chapter title, one keycap per word. Each key drops in, overshoots and settles at its own tilt. */
+.keycaps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.3em;
+  font: 900 2.3rem/1 var(--display);
+  letter-spacing: -0.04em;
+}
+
+.keycaps__key {
+  --face: #fff;
+  --side: #a9b5c2;
+  --tilt: -3deg;
+  display: inline-block;
+  margin-bottom: 0.14em;
+  padding: 0.16em 0.36em 0.24em;
+  border-radius: 0.28em;
+  background: var(--face);
+  color: var(--ink);
+  transform: rotate(var(--tilt));
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 0.14em 0 var(--side), 0 0.14em 0 var(--line) var(--ink);
+  animation: key-drop 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) backwards;
+  animation-delay: calc(0.5s + var(--i) * 0.16s);
+}
+
+.keycaps__key:nth-child(3n + 2) {
+  --face: var(--go);
+  --side: var(--go-lo);
+  --tilt: 2deg;
+}
+
+.keycaps__key:nth-child(3n + 3) {
+  --face: var(--sky);
+  --side: #5c9fe0;
+  --tilt: -1deg;
+}
+
+@keyframes key-drop {
+  0% { opacity: 0; transform: translateY(-160%) rotate(-14deg) scale(1.08); }
+  55% { opacity: 1; transform: translateY(7%) rotate(var(--tilt)) scale(1.02, 0.92); }
+  78% { transform: translateY(-5%) rotate(var(--tilt)); }
+  100% { transform: rotate(var(--tilt)); }
+}

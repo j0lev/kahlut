@@ -1,0 +1,21 @@
+# Render Blueprint for the game server (the frontend lives on Cloudflare Pages).
+# Render dashboard → New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: kahluht-server
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Installs only what the server needs: no Vite, no React. The Node version comes from .node-version.
+    buildCommand: npm ci --workspace server --include-workspace-root=false --omit=dev
+    startCommand: npm start --workspace server
+    healthCheckPath: /health
+    # A deploy restarts the server and ends running games, so frontend-only commits do not trigger one.
+    buildFilter:
+      ignoredPaths:
+        - client/**
+        - README.md
+        - DEPLOY.md
+    # Optional environment variables, set in the dashboard under "Environment" (see DEPLOY.md):
+    #   CLIENT_ORIGIN  – address of the frontend; only pages from there may connect then
+    #   HOST_PASSWORD  – if set, opening a lobby asks for this password

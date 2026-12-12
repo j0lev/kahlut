@@ -1,0 +1,25 @@
+{
+  "name": "@kahluht/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node check-node.mjs",
+    "dev": "node --watch src/index.ts",
+    "prestart": "node check-node.mjs",
+    "start": "node src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "pretest": "node check-node.mjs",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "socket.io-client": "^4.8.4",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,550 @@
+/* Tokens, reset, the stage and the shared controls. */
+
+:root {
+  /* The luhbots palette: their blue, their darks, their grey, white, and the green accent. */
+  --blue: #0669cc;
+  --blue-deep: #03386e;
+  --sky: #9fd0ff;
+  --ink: #1a1a1a;
+  --coal: #232323;
+  --steel: #8a8a8a;
+  --go: #61ce70;
+  --go-lo: #3b9c49;
+
+  --display: 'Unbounded Variable', 'Montserrat Variable', system-ui, sans-serif;
+  --body: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Everything clickable is a keycap: an outline of --line and a side of --drop below it. */
+  --line: 0.19rem;
+  --drop: 0.4rem;
+
+  --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Answer slots. Anything with data-slot picks up its colours: tiles, chart bars, cables, chips. */
+[data-slot='0'] { --face: var(--blue); --side: var(--blue-deep); --text: #fff; }
+[data-slot='1'] { --face: var(--go); --side: var(--go-lo); --text: var(--ink); }
+[data-slot='2'] { --face: #fff; --side: #a9b5c2; --text: var(--ink); }
+[data-slot='3'] { --face: var(--steel); --side: #555; --text: var(--ink); }
+[data-slot='4'] { --face: var(--sky); --side: #5c9fe0; --text: var(--ink); }
+[data-slot='5'] { --face: #3d3d3d; --side: #000; --text: #fff; }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: clamp(15px, 4.1vw, 17px);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The presentation is laid out on a 100 × 56.25 rem canvas that fills a 16:9 screen of any resolution. */
+html[data-view='screen'] {
+  font-size: min(1vw, 1.7778vh);
+}
+
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-weight: 600;
+  color: #fff;
+  background: var(--blue);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+h1, h2, p, ul, ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 0.2rem solid var(--sky);
+  outline-offset: 0.2rem;
+}
+
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.12em 0.5em;
+  border-radius: 0.4em;
+  background: var(--ink);
+  color: #fff;
+  font: 700 0.8em/1.5 var(--mono);
+}
+
+/* ── Stage ─────────────────────────────────────────────────────────────────── */
+
+.stage {
+  --bg: var(--blue);
+  --fg: #fff;
+  --grid: rgb(255 255 255 / 0.1);
+  --grid-bold: rgb(255 255 255 / 0.2);
+  --cog: rgb(255 255 255 / 0.09);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  min-height: 100dvh;
+  color: var(--fg);
+  background: var(--bg);
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.stage[data-tone='ink'] {
+  --bg: var(--ink);
+  --grid: rgb(255 255 255 / 0.045);
+  --grid-bold: rgb(6 105 204 / 0.4);
+  --cog: rgb(6 105 204 / 0.2);
+}
+
+.stage[data-tone='go'] {
+  --bg: var(--go);
+  --fg: var(--ink);
+  --grid: rgb(26 26 26 / 0.07);
+  --grid-bold: rgb(26 26 26 / 0.14);
+  --cog: rgb(26 26 26 / 0.08);
+}
+
+.stage[data-tone='steel'] {
+  --bg: #3a3a3a;
+  --grid: rgb(255 255 255 / 0.05);
+  --grid-bold: rgb(255 255 255 / 0.1);
+  --cog: rgb(255 255 255 / 0.05);
+}
+
+/* Decoration lives in its own clipped box behind the content. Neither it nor the stage is a scroll
+   container (overflow: clip), so nothing – a key press, a focus change – can ever shift the picture. */
+.stage__deco {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Blueprint paper, drifting slowly. The sheet is larger than the stage by exactly one big cell, so the loop is seamless. */
+.stage__deco::before {
+  content: '';
+  position: absolute;
+  inset: -12rem;
+  background-image:
+    linear-gradient(to right, var(--grid-bold) 0.14rem, transparent 0.14rem),
+    linear-gradient(to bottom, var(--grid-bold) 0.14rem, transparent 0.14rem),
+    linear-gradient(to right, var(--grid) 0.07rem, transparent 0.07rem),
+    linear-gradient(to bottom, var(--grid) 0.07rem, transparent 0.07rem);
+  background-size: 12rem 12rem, 12rem 12rem, 2.4rem 2.4rem, 2.4rem 2.4rem;
+  animation: drift 36s linear infinite;
+}
+
+.stage__cog {
+  position: absolute;
+  color: var(--cog);
+  animation: spin 70s linear infinite;
+  transition: color 0.45s ease;
+}
+
+.stage__cog--a {
+  width: min(34rem, 85vw);
+  top: max(-12rem, -30vw);
+  right: max(-11rem, -28vw);
+}
+
+.stage__cog--b {
+  width: min(22rem, 55vw);
+  bottom: max(-8rem, -20vw);
+  left: max(-8rem, -20vw);
+  animation-duration: 50s;
+  animation-direction: reverse;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────────── */
+
+.tag {
+  font: 600 0.74rem/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.5em 0.95em;
+  border-radius: 99rem;
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 0 0 0.1em rgb(255 255 255 / 0.3);
+  font: 700 0.9rem/1 var(--body);
+  white-space: nowrap;
+}
+
+.pill--strong {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.pill i {
+  font-style: normal;
+  opacity: 0.55;
+}
+
+.link {
+  padding: 0.5rem;
+  font: 700 0.9rem var(--body);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  opacity: 0.8;
+}
+
+.link:hover {
+  opacity: 1;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  font: 900 2rem/1 var(--display);
+  letter-spacing: -0.06em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.wordmark__luh {
+  margin: 0 0.13em 0 0.1em;
+  padding: 0.12em 0.2em 0.2em;
+  border-radius: 0.26em;
+  background: #fff;
+  color: var(--blue);
+  transform: rotate(-5deg);
+  box-shadow: 0 0 0 0.07em var(--ink), 0 0.13em 0 0.07em var(--ink);
+}
+
+.panel .wordmark {
+  color: var(--ink);
+}
+
+.panel .wordmark__luh {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* ── Controls ──────────────────────────────────────────────────────────────── */
+
+.btn {
+  --face: #fff;
+  --side: #a9b5c2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  margin-bottom: var(--drop);
+  padding: 0.95em 1.4em;
+  border-radius: 1rem;
+  background: var(--face);
+  color: var(--ink);
+  font: 800 1rem/1.1 var(--display);
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--side), 0 var(--drop) 0 var(--line) var(--ink);
+  transition: transform 0.09s, box-shadow 0.09s, filter 0.15s;
+  user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(calc(var(--drop) - 0.08rem));
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 0.08rem 0 var(--side), 0 0.08rem 0 var(--line) var(--ink);
+}
+
+.btn:disabled {
+  --face: #d7dde3;
+  --side: #a9b5c2;
+  color: #77808a;
+  cursor: not-allowed;
+}
+
+.btn--go {
+  --face: var(--go);
+  --side: var(--go-lo);
+}
+
+.btn--blue {
+  --face: var(--blue);
+  --side: var(--blue-deep);
+  color: #fff;
+}
+
+.btn--big {
+  padding: 1.05em 1.5em;
+  border-radius: 1.2rem;
+  font-size: 1.15rem;
+}
+
+.panel {
+  --side: var(--ink);
+  padding: 1.4rem;
+  border-radius: 1.5rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--side), 0 var(--drop) 0 var(--line) var(--ink);
+}
+
+.stage[data-tone='ink'] .panel {
+  --side: var(--blue);
+}
+
+.field {
+  width: 100%;
+  padding: 0.8em 0.6em;
+  border: var(--line) solid var(--ink);
+  border-radius: 1rem;
+  outline: none;
+  background: #eef2f6;
+  color: var(--ink);
+  font: 800 1.3rem/1.2 var(--body);
+  text-align: center;
+  box-shadow: inset 0 0.25rem 0 rgb(0 0 0 / 0.07);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.field:focus {
+  border-color: var(--blue);
+  background: #fff;
+}
+
+.field::placeholder {
+  color: #b5bec8;
+}
+
+.field--pin {
+  padding-left: 0.6em;
+  font: 800 2.2rem/1.2 var(--display);
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+}
+
+/* ── Countdown ─────────────────────────────────────────────────────────────── */
+
+.fuse {
+  height: 0.8rem;
+  overflow: hidden;
+  border-radius: 99rem;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.fuse__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--go);
+  transform-origin: left;
+  transition: transform 0.1s linear, background-color 0.3s;
+}
+
+.fuse[data-low] .fuse__fill {
+  background: #fff;
+  animation: flash 0.5s steps(2, jump-none) infinite;
+}
+
+.seconds {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  animation: tick 0.3s var(--out);
+}
+
+/* ── Robots ────────────────────────────────────────────────────────────────── */
+
+.bot {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+}
+
+.bot--alive {
+  animation: bob 2.8s ease-in-out infinite;
+  animation-delay: var(--blink-delay, 0s);
+}
+
+.bot--alive .bot__eyes {
+  transform-box: view-box;
+  transform-origin: 50% 47%;
+  animation: blink 4.4s infinite;
+  animation-delay: var(--blink-delay, 0s);
+}
+
+/* ── Odds and ends ─────────────────────────────────────────────────────────── */
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.offline {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.8rem 1.1rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 0 0 var(--line) #fff;
+  transform: translateX(-50%);
+  /* A quick reconnect should not flash a warning. */
+  animation: rise 0.4s var(--out) 1.2s backwards;
+}
+
+.offline div {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.offline span {
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.offline code {
+  font: 500 0.7rem var(--mono);
+  opacity: 0.5;
+  overflow-wrap: anywhere;
+}
+
+.offline__cog {
+  flex: none;
+  width: 2rem;
+  color: var(--go);
+  animation: spin 2.4s linear infinite;
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────────── */
+
+@keyframes drift {
+  to { transform: translate3d(12rem, 12rem, 0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-2.5rem) rotate(-7deg) scale(0.8); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(1.4rem); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* Lands like a rubber stamp: starts oversized, settles on the element's own transform. */
+@keyframes stamp {
+  from { opacity: 0; transform: scale(2.2) rotate(9deg); }
+}
+
+@keyframes tile-in {
+  from { opacity: 0; transform: translateY(2rem) scale(0.85); }
+}
+
+@keyframes tick {
+  from { transform: scale(1.4); }
+}
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes flash {
+  50% { opacity: 0.35; }
+}
+
+@keyframes bob {
+  50% { transform: translateY(-5%) rotate(2deg); }
+}
+
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.08); }
+}
+
+@keyframes breathe {
+  50% { opacity: 0.9; transform: scale(1.03); }
+}
+
+@keyframes eq {
+  from { transform: scaleY(0.2); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes ping {
+  from { box-shadow: 0 0 0 0.2rem #fff, 0 0 0 0.2rem rgb(255 255 255 / 0.7); }
+  to { box-shadow: 0 0 0 0.2rem #fff, 0 0 0 1rem rgb(255 255 255 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

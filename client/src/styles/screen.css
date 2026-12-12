@@ -1,0 +1,1323 @@
+/* Presentation mode. All sizes are in rem, and on this view 1rem is 1% of the screen width. */
+
+.screen {
+  --line: 0.22rem;
+  --drop: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.5rem 2.6rem 2rem;
+}
+
+.screen .tag {
+  font-size: 1.05rem;
+}
+
+.screen__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  flex: none;
+  height: 2.8rem;
+}
+
+.screen .wordmark {
+  font-size: 2rem;
+}
+
+.screen__join {
+  font: 600 1.05rem/1 var(--mono);
+  opacity: 0.75;
+}
+
+.screen__join i {
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.screen__join b {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.screen__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.screen__tools > button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.6rem;
+  opacity: 0.5;
+}
+
+.screen__tools > button:hover {
+  background: rgb(127 127 127 / 0.25);
+  opacity: 1;
+}
+
+.screen__tools .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.screen__crowd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0.6rem;
+  font: 800 1.25rem/1 var(--display);
+}
+
+/* What Space does next. For the host's eyes, so it stays quiet. */
+.screen__next {
+  position: absolute;
+  z-index: 6;
+  right: 2.6rem;
+  bottom: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  font: 600 0.8rem/1 var(--body);
+  opacity: 0.5;
+}
+
+.screen__next:hover {
+  opacity: 1;
+}
+
+.screen__next .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.screen kbd {
+  background: #fff;
+  color: var(--ink);
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Curtain ───────────────────────────────────────────────────────────────── */
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(26 26 26 / 0.74);
+  backdrop-filter: blur(0.5rem);
+}
+
+.curtain__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: 36rem;
+  padding: 2.8rem;
+  text-align: center;
+  animation: stamp 0.45s var(--pop) backwards;
+}
+
+.curtain__card .wordmark {
+  font-size: 1.6rem;
+}
+
+.curtain__card h1 {
+  font: 900 2.8rem/1 var(--display);
+  letter-spacing: -0.05em;
+}
+
+.curtain__card p {
+  color: #444;
+  font: 600 1.15rem/1.45 var(--body);
+  text-wrap: pretty;
+}
+
+.curtain__card .btn {
+  align-self: stretch;
+  font-size: 1.3rem;
+}
+
+.curtain__card .link {
+  font-size: 1rem;
+}
+
+.curtain__keys {
+  display: flex;
+  gap: 1.6rem;
+  color: #555;
+  font: 600 0.95rem var(--body);
+}
+
+.curtain__keys kbd {
+  margin-right: 0.3em;
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ── Lobby ─────────────────────────────────────────────────────────────────── */
+
+.lobby {
+  gap: 1.8rem;
+  padding-top: 1.6rem;
+}
+
+.lobby__join {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5rem;
+  flex: none;
+}
+
+.lobby__how {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.lobby__how .tag {
+  opacity: 0.8;
+}
+
+.lobby__steps {
+  display: grid;
+  gap: 0.9rem;
+  font: 700 1.9rem/1.2 var(--body);
+  letter-spacing: -0.01em;
+}
+
+.lobby__steps li {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  animation: rise 0.5s var(--out) backwards;
+}
+
+.lobby__steps li:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.lobby__steps b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.8rem;
+  background: var(--ink);
+  color: #fff;
+  font: 900 1.5rem/1 var(--display);
+  transform: rotate(-5deg);
+}
+
+.lobby__steps em {
+  padding: 0.08em 0.4em 0.12em;
+  border-radius: 0.35em;
+  background: #fff;
+  color: var(--blue);
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pin {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: var(--drop);
+}
+
+.pin span {
+  display: grid;
+  place-items: center;
+  width: 5.7rem;
+  height: 7.2rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  color: var(--ink);
+  font: 900 4.7rem/1 var(--display);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--ink);
+  animation: drop-in 0.55s var(--pop) backwards;
+  animation-delay: calc(0.2s + var(--i) * 70ms);
+}
+
+/* Two groups of three are easier to read aloud and to type. */
+.pin span:nth-child(4) {
+  margin-left: 1.5rem;
+}
+
+.lobby__qr {
+  position: relative;
+  flex: none;
+  width: 19.5rem;
+  height: 19.5rem;
+  padding: 0.9rem;
+  border-radius: 1.6rem;
+  background: #fff;
+  transform: rotate(2.5deg);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--ink);
+  animation: stamp 0.5s var(--pop) 0.3s backwards;
+}
+
+.lobby__qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Crop marks, as on a technical drawing. */
+.lobby__mark {
+  position: absolute;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0.22rem solid #fff;
+}
+
+.lobby__mark--tl {
+  top: -1.6rem;
+  left: -1.6rem;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.lobby__mark--br {
+  right: -1.6rem;
+  bottom: -2rem;
+  border-top: 0;
+  border-left: 0;
+}
+
+.lobby__crowd {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 1;
+  min-height: 0;
+  padding-top: 1.2rem;
+  border-top: 0.22rem dashed rgb(255 255 255 / 0.4);
+  overflow: hidden;
+}
+
+.lobby__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex: none;
+  font: 700 1.5rem/1 var(--body);
+}
+
+.lobby__count b {
+  display: inline-block;
+  font: 900 3rem/1 var(--display);
+  letter-spacing: -0.04em;
+  animation: tick 0.4s var(--pop);
+}
+
+.lobby__empty {
+  margin: auto;
+  font: 800 2.6rem/1 var(--display);
+  letter-spacing: -0.04em;
+  opacity: 0.45;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+.crowd {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 1rem 1.1rem;
+  padding: 0.3rem 0.3rem 1rem;
+}
+
+.crowd__bot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1.2rem 0.4rem 0.5rem;
+  border-radius: 99rem;
+  background: #fff;
+  color: var(--ink);
+  font: 800 1.4rem/1 var(--body);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 0.38rem 0 var(--ink);
+  animation: pop-in 0.45s var(--pop) backwards;
+}
+
+.crowd__bot:nth-child(3n + 1) {
+  transform: rotate(-1.6deg);
+}
+
+.crowd__bot:nth-child(4n + 2) {
+  transform: rotate(1.4deg);
+}
+
+.crowd__bot[data-offline] {
+  opacity: 0.45;
+}
+
+.crowd__bot .bot {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+.lobby__crowd[data-density='busy'] .crowd {
+  gap: 0.7rem 0.7rem;
+}
+
+.lobby__crowd[data-density='busy'] .crowd__bot {
+  padding: 0.3rem 0.9rem 0.3rem 0.4rem;
+  font-size: 1.05rem;
+}
+
+.lobby__crowd[data-density='busy'] .bot {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.lobby__crowd[data-density='packed'] .crowd {
+  gap: 0.5rem 0.45rem;
+}
+
+.lobby__crowd[data-density='packed'] .crowd__bot {
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  font-size: 0.82rem;
+  box-shadow: 0 0 0 0.14rem var(--ink), 0 0.22rem 0 var(--ink);
+}
+
+.lobby__crowd[data-density='packed'] .bot {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ── Question ──────────────────────────────────────────────────────────────── */
+
+.q {
+  gap: 1.1rem;
+  padding-top: 1.1rem;
+}
+
+.q__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: none;
+  height: 4.8rem;
+}
+
+.q .pill {
+  font-size: 1.15rem;
+}
+
+.q__gap {
+  flex: 1;
+}
+
+.q .q__chapter {
+  background: none;
+}
+
+.q .q__answered {
+  font: 800 1.4rem/1 var(--display);
+}
+
+.q__answered b {
+  display: inline-block;
+  animation: tick 0.3s var(--pop);
+}
+
+.q__clock {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  margin-left: 0.6rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font-size: 2.1rem;
+  letter-spacing: -0.05em;
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--blue);
+  transition: background-color 0.3s;
+}
+
+.q__clock:has([data-low]) {
+  background: var(--go);
+}
+
+.q > .fuse {
+  flex: none;
+  height: 1rem;
+}
+
+.q__title {
+  flex: none;
+  padding: 0.5rem 3rem 0.3rem;
+  font: 800 3.5rem/1.1 var(--body);
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.q__title[data-size='m'] {
+  font-size: 2.9rem;
+}
+
+.q__title[data-size='s'] {
+  font-size: 2.3rem;
+}
+
+/* With answer tiles below, the question sits in the middle of whatever room is left. */
+.q:not([data-phase='intro']):is([data-kind='single'], [data-kind='multiple']):not(:has(.choice__image)) .q__title {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+
+/* The question alone first, big and in the middle … */
+.q[data-phase='intro'] .q__title {
+  margin-top: auto;
+  font-size: 4.8rem;
+  animation: stamp 0.5s var(--pop) backwards;
+}
+
+.q[data-phase='intro'] .q__title[data-size='m'] {
+  font-size: 4rem;
+}
+
+.q[data-phase='intro'] .q__title[data-size='s'] {
+  font-size: 3.1rem;
+}
+
+.q__hint {
+  margin-bottom: auto;
+  padding: 0.6rem 0 7rem;
+  font: 600 1.7rem/1.3 var(--body);
+  text-align: center;
+  opacity: 0.65;
+  animation: rise 0.5s var(--out) 0.3s backwards;
+}
+
+/* … then it moves up to make room for the answers. */
+.q:not([data-phase='intro']) .q__title {
+  animation: settle 0.55s var(--out) backwards;
+}
+
+@keyframes settle {
+  from { transform: translateY(9rem) scale(1.25); }
+}
+
+/* ── Choice ────────────────────────────────────────────────────────────────── */
+
+.choice {
+  --cols: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  /* Takes what its tiles ask for and gives way when a long question needs the room. */
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.choice:has(.choice__image) {
+  flex: 1;
+}
+
+.choice[data-media='image'] { --cols: 4; }
+.choice[data-media='image'][data-count='2'] { --cols: 2; }
+.choice[data-media='image'][data-count='3'],
+.choice[data-media='image'][data-count='5'],
+.choice[data-media='image'][data-count='6'],
+.choice[data-count='5'],
+.choice[data-count='6'] { --cols: 3; }
+
+.choice__image {
+  flex: 1;
+  align-self: center;
+  max-width: 60%;
+  min-height: 0;
+  border-radius: 1.2rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.choice__tiles {
+  --tiles: 24rem;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1.5rem 1.5rem;
+  flex: 0 1 var(--tiles);
+  min-height: 0;
+  padding: 0.5rem 0.4rem 0;
+}
+
+.choice[data-media='image'] .choice__tiles {
+  --tiles: 27rem;
+}
+
+.choice__image + .choice__tiles {
+  --tiles: 15rem;
+  flex-shrink: 0;
+}
+
+/* At the reveal the tiles give up room for the chart. */
+.q[data-phase='reveal'] .choice__tiles {
+  --tiles: 17.5rem;
+}
+
+.q[data-phase='reveal'] .choice[data-media='image'] .choice__tiles {
+  --tiles: 20rem;
+}
+
+.choice .tile {
+  --drop: 0.7rem;
+  gap: 1.4rem;
+  padding: 1.1rem 1.7rem;
+  border-radius: 1.4rem;
+  animation: tile-in 0.5s var(--pop) backwards;
+  animation-delay: calc(0.3s + var(--i) * 90ms);
+}
+
+.choice .tile[data-mark='right'] {
+  animation: right 0.7s var(--pop) 0.9s backwards;
+}
+
+.choice .tile__glyph {
+  width: 3.7rem;
+  height: 3.7rem;
+}
+
+.choice .tile__letter {
+  font-size: 1.9rem;
+}
+
+.choice .media-text {
+  font-size: 2.1rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.choice[data-long] .media-text {
+  font-size: 1.75rem;
+}
+
+.choice .tile__check {
+  top: -1rem;
+  right: -0.9rem;
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.choice .tile[data-media='image'] {
+  gap: 0.6rem;
+  padding: 0.8rem;
+}
+
+.choice .tile[data-media='image'] .tile__glyph {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.choice .tile[data-media='image'] .tile__letter {
+  font-size: 1.5rem;
+}
+
+.choice .media-image {
+  padding: 1rem;
+  border-radius: 0.9rem;
+}
+
+.choice .clip {
+  gap: 1.4rem;
+  padding: 0.6rem;
+}
+
+.choice .clip__button {
+  width: 5.2rem;
+  height: 5.2rem;
+}
+
+.choice .clip__bars {
+  height: 3.4rem;
+  margin-right: 2rem;
+}
+
+.choice .clip__bars i {
+  max-width: 0.9rem;
+}
+
+/* How the room voted. */
+.chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.4rem;
+  flex: none;
+  height: 15rem;
+}
+
+.chart__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 7.5rem;
+  height: 100%;
+  transition: opacity 0.5s 1.1s;
+}
+
+.chart__col:not([data-right]) {
+  opacity: 0.45;
+}
+
+@starting-style {
+  .chart__col:not([data-right]) {
+    opacity: 1;
+  }
+}
+
+.chart__count {
+  font: 900 2.1rem/1 var(--display);
+  animation: rise 0.4s var(--out) backwards;
+  animation-delay: calc(0.4s + var(--i) * 80ms);
+}
+
+.chart__bar {
+  flex: none;
+  width: 100%;
+  height: calc(0.7rem + var(--share) * 8.4rem);
+  border-radius: 0.7rem 0.7rem 0.25rem 0.25rem;
+  background: var(--face);
+  box-shadow: 0 0 0 var(--line) var(--ink);
+  transform-origin: bottom;
+  animation: grow 0.7s var(--pop) backwards;
+  animation-delay: calc(var(--i) * 80ms);
+}
+
+.chart__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  color: var(--face);
+}
+
+.chart__foot svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.chart__foot .icon {
+  color: var(--go);
+  animation: pop-in 0.4s var(--pop) 0.9s backwards;
+}
+
+/* From five columns on, narrower bars leave the speech bubble its room. */
+.chart:is([data-cols='5'], [data-cols='6'], [data-cols='7']) {
+  gap: 1.4rem;
+}
+
+.chart:is([data-cols='5'], [data-cols='6'], [data-cols='7']) .chart__col {
+  width: 5.6rem;
+}
+
+/* Answers sent with nothing picked: an empty, hatched bar. */
+.chart__col--none {
+  --face: #fff;
+}
+
+.chart__col--none .chart__bar {
+  background: repeating-linear-gradient(-45deg, #fff 0 0.45rem, #d7dde3 0.45rem 0.9rem);
+}
+
+.chart__col--none .chart__foot {
+  font: 800 1.15rem/1 var(--display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* ── Wiring and estimate on the big screen ─────────────────────────────────── */
+
+.q__wiring {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  flex: 1;
+  min-height: 0;
+  padding: 1rem 6rem 0;
+}
+
+.q .wiring {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  column-gap: 24%;
+  max-height: 30rem;
+}
+
+.q .wiring__col {
+  gap: 1.4rem;
+}
+
+.q .plug {
+  gap: 1.1rem;
+  padding: 0.8rem 1.6rem 0.8rem 1.1rem;
+  border-radius: 1.3rem;
+  font-size: 2rem;
+  letter-spacing: -0.015em;
+}
+
+.q .plug--right {
+  padding-left: 2rem;
+}
+
+.q .plug__letter {
+  width: 3.3rem;
+  height: 3.3rem;
+  border-radius: 0.8rem;
+  font-size: 1.7rem;
+}
+
+.q .plug__socket {
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-top: -0.9rem;
+  box-shadow: 0 0 0 0.3rem #fff;
+}
+
+.q .plug--left .plug__socket {
+  right: -0.9rem;
+}
+
+.q .plug--right .plug__socket {
+  left: -0.9rem;
+}
+
+.q .plug .media-image {
+  width: 4.6rem;
+  height: 4.6rem;
+}
+
+.q .cable__rim {
+  stroke-width: 1.6rem;
+}
+
+.q .cable__core {
+  stroke-width: 0.95rem;
+}
+
+/* At the reveal the cables go in one after the other. */
+.q .cable path {
+  animation-duration: 0.6s;
+  animation-delay: calc(0.5s + var(--i) * 0.35s);
+}
+
+.q__verdict {
+  flex: none;
+  padding-bottom: 0.4rem;
+  font: 700 1.6rem/1.2 var(--body);
+  text-align: center;
+  animation: rise 0.5s var(--out) 2.2s backwards;
+}
+
+.q__verdict b {
+  color: var(--go);
+  font: 900 2rem/1 var(--display);
+}
+
+/* ── Note ──────────────────────────────────────────────────────────────────── */
+
+/* The quiz robot comments on the solution once the right answer has landed. */
+.note {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  flex: none;
+  align-self: center;
+  max-width: 36rem;
+  animation: note-in 0.55s var(--pop) 1.7s backwards;
+}
+
+/* Next to the chart there is room on the right. */
+.chart .note {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 2.6rem;
+  max-width: 27rem;
+}
+
+.chart[data-cols='6'] .note {
+  max-width: 24rem;
+}
+
+.chart[data-cols='7'] .note {
+  max-width: 22rem;
+}
+
+.note .bot {
+  width: 5.4rem;
+  height: 5.4rem;
+}
+
+.note p {
+  margin-bottom: 1.3rem;
+  padding: 1rem 1.4rem 1.1rem;
+  border-radius: 1.5rem 1.5rem 1.5rem 0.3rem;
+  background: #fff;
+  color: var(--ink);
+  font: 800 2.1rem/1.12 var(--body);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  transform: rotate(-2deg);
+  transform-origin: bottom left;
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--go), 0 var(--drop) 0 var(--line) var(--ink);
+}
+
+.note[data-size='s'] p {
+  font-size: 1.7rem;
+}
+
+@keyframes note-in {
+  from { opacity: 0; transform: translateY(2rem) scale(0.6) rotate(6deg); }
+}
+
+/* ── Chapter ───────────────────────────────────────────────────────────────── */
+
+.chapter {
+  display: grid;
+  grid-template-columns: 34rem minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  padding: 0 3rem 3.5rem 1rem;
+}
+
+/* A plotter head passes over the sheet as the card comes up. */
+.chapter::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 5;
+  width: 16rem;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28) 70%, rgb(255 255 255 / 0.6) 72%, transparent 74%);
+  pointer-events: none;
+  animation: plot-sweep 1.15s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+@keyframes plot-sweep {
+  from { transform: translateX(-18rem); }
+  to { transform: translateX(104rem); }
+}
+
+.chapter__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40rem;
+}
+
+.chapter__cog {
+  position: absolute;
+  width: 38rem;
+  color: rgb(255 255 255 / 0.1);
+  animation: cog-in 1.6s var(--out) both, spin 60s linear 1.6s infinite;
+}
+
+@keyframes cog-in {
+  from { opacity: 0; transform: rotate(-160deg) scale(0.5); }
+}
+
+.chapter__numeral {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The number is plotted as an outline, then hatched like a cross-section in a technical drawing. */
+.chapter__numeral text {
+  font: 900 250px/1 var(--display);
+  fill: url(#chapter-hatch);
+  fill-opacity: 0;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: draw 1.5s cubic-bezier(0.45, 0, 0.3, 1) 0.15s forwards, hatch 0.6s ease 1.3s forwards;
+}
+
+.chapter__numeral pattern rect {
+  fill: rgb(255 255 255 / 0.55);
+}
+
+@keyframes hatch {
+  to { fill-opacity: 1; }
+}
+
+/* As wide as the title, so the dimension line below measures exactly that. */
+.chapter__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: start;
+  gap: 2.2rem;
+}
+
+.chapter__kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font: 700 1.6rem/1 var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  animation: rise 0.5s var(--out) 0.35s backwards;
+}
+
+.chapter__kicker i {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.chapter__title {
+  --line: 0.3rem;
+  gap: 2.4rem 2rem;
+  font-size: 6.6rem;
+}
+
+/* A dimension line, as on a drawing: arrows out to the extension lines, the measure in the middle. */
+.chapter__dim {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  align-self: stretch;
+  height: 3rem;
+  padding: 0 0.15rem;
+  border-inline: 0.22rem solid rgb(255 255 255 / 0.8);
+  animation: fade-in 0.3s ease 1.45s backwards;
+}
+
+.chapter__line {
+  position: relative;
+  flex: 1;
+  height: 0.22rem;
+  background: #fff;
+  animation: grow-x 0.6s var(--out) 1.5s backwards;
+}
+
+.chapter__line--from {
+  transform-origin: right;
+}
+
+.chapter__line--to {
+  transform-origin: left;
+}
+
+.chapter__line::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-block: 0.6rem solid transparent;
+  transform: translateY(-50%);
+}
+
+.chapter__line--from::before {
+  left: 0;
+  border-right: 1.4rem solid #fff;
+}
+
+.chapter__line--to::before {
+  right: 0;
+  border-left: 1.4rem solid #fff;
+}
+
+.chapter__dim span {
+  padding: 0.45rem 1rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--ink);
+  font: 800 1.5rem/1 var(--mono);
+  white-space: nowrap;
+  animation: pop-in 0.45s var(--pop) 1.8s backwards;
+}
+
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+
+/* ── Leaderboard ───────────────────────────────────────────────────────────── */
+
+.board {
+  align-items: center;
+  padding-top: 1.2rem;
+}
+
+.board__title {
+  padding: 0.7rem 2rem 1rem;
+  border-radius: 1.3rem;
+  background: var(--ink);
+  color: #fff;
+  font: 900 4rem/1 var(--display);
+  letter-spacing: -0.06em;
+  transform: rotate(-2deg);
+  animation: stamp 0.5s var(--pop) backwards;
+}
+
+.board > .tag {
+  margin: 1.3rem 0 1.6rem;
+  opacity: 0.85;
+}
+
+.board__rows {
+  --row: 6.8rem;
+  position: relative;
+  width: 64rem;
+  height: calc(var(--rows) * var(--row));
+}
+
+.board__rank {
+  position: absolute;
+  top: calc(var(--slot) * var(--row));
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.4rem;
+  font: 900 2.6rem/1 var(--display);
+  animation: fade-in 0.4s backwards;
+  animation-delay: calc(var(--slot) * 70ms);
+}
+
+.board__rank[data-first] {
+  border-radius: 1.1rem;
+  background: var(--go);
+  color: var(--ink);
+  transform: rotate(-5deg);
+  box-shadow: 0 0 0 var(--line) var(--ink);
+}
+
+/* Rows are placed by transform, so a change of rank is a slide past the others. */
+.board__row {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 6.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  height: 5.4rem;
+  padding: 0 1.7rem 0 1rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  color: var(--ink);
+  transform: translateY(calc(var(--slot) * var(--row)));
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--ink);
+  transition: transform 0.9s var(--pop);
+  animation: fade-in 0.4s backwards;
+}
+
+.board__row .bot {
+  width: 4.1rem;
+  height: 4.1rem;
+}
+
+.board__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 800 2rem/1.2 var(--body);
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--blue);
+  font: 800 1.15rem/1 var(--mono);
+}
+
+.board__streak .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.board__move {
+  color: var(--steel);
+  font: 800 1.05rem/1 var(--mono);
+}
+
+.board__move[data-up] {
+  color: var(--go-lo);
+}
+
+.board__gain {
+  padding: 0.4rem 0.85rem;
+  border-radius: 99rem;
+  background: var(--go);
+  font: 800 1.15rem/1 var(--mono);
+  box-shadow: 0 0 0 0.15rem var(--ink);
+}
+
+.board__score {
+  min-width: 8.5rem;
+  font: 900 2.2rem/1 var(--display);
+  letter-spacing: -0.04em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Podium ────────────────────────────────────────────────────────────────── */
+
+.podium {
+  position: relative;
+  align-items: center;
+  justify-content: flex-end;
+  /* The blocks stand on the bottom edge of the screen. */
+  margin: 0 -2.6rem -2rem;
+}
+
+.podium__title {
+  position: absolute;
+  top: 1.6rem;
+  max-width: 76rem;
+  font: 900 3.2rem/1.05 var(--display);
+  letter-spacing: -0.06em;
+  text-align: center;
+  text-wrap: balance;
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.podium__title[data-done] {
+  padding: 0.8rem 2.2rem 1.1rem;
+  border-radius: 1.4rem;
+  background: #fff;
+  color: var(--ink);
+  transform: rotate(-2deg);
+  box-shadow: 0 0 0 var(--line) var(--ink), 0 var(--drop) 0 var(--ink);
+  animation: stamp 0.6s var(--pop) backwards;
+}
+
+.podium__steps {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  height: 40rem;
+}
+
+.podium__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 21rem;
+  height: 100%;
+}
+
+.podium__step[data-place='1'] { --height: 19rem; --block: var(--go); }
+.podium__step[data-place='2'] { --height: 13.5rem; --block: #fff; }
+.podium__step[data-place='3'] { --height: 9rem; --block: var(--steel); }
+
+.podium__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+  opacity: 0;
+  transform: translateY(3rem) scale(0.5);
+  transition: opacity 0.3s 0.45s, transform 0.6s var(--pop) 0.45s;
+}
+
+.podium__who .bot {
+  width: 8.5rem;
+  height: 8.5rem;
+}
+
+.podium__step[data-place='1'] .bot {
+  width: 11.5rem;
+  height: 11.5rem;
+}
+
+.podium__who b {
+  max-width: 21rem;
+  font: 900 2rem/1.05 var(--display);
+  letter-spacing: -0.05em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.podium__who span {
+  font: 700 1.15rem/1 var(--mono);
+}
+
+.podium__block {
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  height: var(--height);
+  padding-top: 1.3rem;
+  border-radius: 1.4rem 1.4rem 0 0;
+  background: var(--block);
+  color: var(--ink);
+  font: 900 6rem/1 var(--display);
+  transform: translateY(110%);
+  box-shadow: 0 0 0 var(--line) var(--ink);
+  transition: transform 0.9s var(--pop);
+}
+
+.podium__step[data-shown] .podium__who {
+  opacity: 1;
+  transform: none;
+}
+
+.podium__step[data-shown] .podium__block {
+  transform: none;
+}
+
+.podium__rest {
+  position: absolute;
+  top: 9.5rem;
+  right: 3rem;
+  display: grid;
+  gap: 0.5rem;
+  font: 700 1.2rem/1 var(--body);
+}
+
+.podium__rest li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.7rem;
+  background: rgb(0 0 0 / 0.22);
+  animation: rise 0.5s var(--out) backwards;
+}
+
+.podium__rest i {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.podium__rest b {
+  margin-left: auto;
+  padding-left: 1.5rem;
+  font-family: var(--mono);
+}

@@ -1,0 +1,81 @@
+import type { Answer, Verdict } from '../../shared/protocol.ts'
+import type { EstimateQuestion, Question } from './quiz.ts'
+
+export const MAX_POINTS = 1000
+
+/** Order of the right column of a matching question: layout[position] = index of the pair shown there. */
+export type Layout = number[]
+
+export function solve(q: Question, layout: Layout | null): Answer {
+  if (q.kind === 'estimate') return { kind: 'estimate', value: q.answer }
+  if (q.kind === 'match') return { kind: 'match', pairs: q.pairs.map((_, i) => layout!.indexOf(i)) }
+  return { kind: 'choice', picks: q.options.flatMap((o, i) => (o.correct ? [i] : [])) }
+}
+
+/** Turns untrusted client input into a well-formed answer for this question, or null. */
+export function sanitize(q: Question, raw: unknown): Answer | null {
+  if (!raw || typeof raw !== 'object') return null
+  const a = raw as Record<string, unknown>
+
+  if (q.kind === 'estimate') {
+    if (a.kind !== 'estimate' || typeof a.value !== 'number' || !Number.isFinite(a.value)) return null
+    return { kind: 'estimate', value: Math.min(q.max, Math.max(q.min, a.value)) }
+  }
+
+  if (q.kind === 'match') {
+    if (a.kind !== 'match' || !Array.isArray(a.pairs) || a.pairs.length !== q.pairs.length) return null
+    const used = new Set<number>()
+    for (const p of a.pairs) {
+      if (p === -1) continue
+      if (!Number.isInteger(p) || p < 0 || p >= q.pairs.length || used.has(p)) return null
+      used.add(p)
+    }
+    return used.size > 0 ? { kind: 'match', pairs: [...(a.pairs as number[])] } : null
+  }
+
+  if (a.kind !== 'choice' || !Array.isArray(a.picks)) return null
+  const picks = [...new Set(a.picks as unknown[])].filter(
+    (n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < q.options.length,
+  )
+  if (picks.length !== a.picks.length) return null
+  // Multiple choice may be sent with nothing picked: that answers "none of these".
+  if (q.kind === 'single' && picks.length !== 1) return null
+  return { kind: 'choice', picks: picks.sort((x, y) => x - y) }
+}
+
+/** How far a guess is from a value, in the question's own measure: plain difference, or powers of ten on a log scale. */
+export function distance(q: EstimateQuestion, guess: number, value: number): number {
+  return q.scale === 'log' ? Math.abs(Math.log10(guess / value)) : Math.abs(guess - value)
+}
+
+/** How right an answer is, from 0 to 1. */
+export function grade(q: Question, layout: Layout | null, answer: Answer): number {
+  const solution = solve(q, layout)
+
+  if (solution.kind === 'estimate' && answer.kind === 'estimate' && q.kind === 'estimate') {
+    return Math.max(0, 1 - distance(q, answer.value, solution.value) / q.tolerance)
+  }
+  if (solution.kind === 'match' && answer.kind === 'match') {
+    const hits = solution.pairs.filter((right, left) => answer.pairs[left] === right).length
+    return hits / solution.pairs.length
+  }
+  if (solution.kind === 'choice' && answer.kind === 'choice') {
+    // On a trick question with no right option, the only right answer is to pick nothing.
+    if (solution.picks.length === 0) return answer.picks.length === 0 ? 1 : 0
+    const hits = answer.picks.filter((p) => solution.picks.includes(p)).length
+    const misses = answer.picks.length - hits
+    // A wrong pick cancels a right one, so ticking everything is worth nothing.
+    return Math.max(0, hits - misses) / solution.picks.length
+  }
+  return 0
+}
+
+export function verdictOf(fraction: number): Verdict {
+  return fraction >= 1 ? 'correct' : fraction > 0 ? 'partial' : 'wrong'
+}
+
+/** Full points for an instant answer, falling to half by the end of the time limit. */
+export function pointsFor(fraction: number, elapsedShare: number): number {
+  const speed = 1 - Math.min(1, Math.max(0, elapsedShare)) / 2
+  return Math.round(MAX_POINTS * fraction * speed)
+}
