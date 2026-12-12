@@ -71,18 +71,19 @@ Nach Änderungen prüft `npm test` das Quiz auf Fehler (keine oder zu viele rich
 
 ## Deployment
 
-Das Backend läuft bei Render, das Frontend bei Cloudflare Pages. Beide bauen direkt aus demselben Git-Repository. Die Schritt-für-Schritt-Anleitung steht in [DEPLOY.md](DEPLOY.md), hier nur die Einstellungen zum Nachschlagen.
+Das Backend läuft bei Render, das Frontend bei Cloudflare als Worker, der nur statische Dateien ausliefert. Beide bauen direkt aus demselben Git-Repository. Die Schritt-für-Schritt-Anleitung steht in [DEPLOY.md](DEPLOY.md), hier nur die Einstellungen zum Nachschlagen.
 
 | Wo | Einstellung | Wert |
 | --- | --- | --- |
 | Render | Blueprint | [render.yaml](render.yaml) |
 | Render | `HOST_PASSWORD` | optional: Nur wer es kennt, kann eine Lobby eröffnen |
-| Render | `CLIENT_ORIGIN` | optional: Adresse des Frontends, z. B. `https://kahluht.pages.dev`; mehrere mit Komma trennen |
-| Cloudflare Pages | Build command | `npm run build` |
-| Cloudflare Pages | Build output directory | `client/dist` |
-| Cloudflare Pages | Root directory | leer |
-| Cloudflare Pages | `VITE_SERVER_URL` | Adresse des Render-Dienstes, z. B. `https://kahluht-server.onrender.com` |
-| Cloudflare Pages | `VITE_PUBLIC_URL` | optional: Adresse für den QR-Code, falls sie abweicht |
+| Render | `CLIENT_ORIGIN` | optional: Adresse des Frontends, z. B. `https://kahluht.<konto>.workers.dev`; mehrere mit Komma trennen |
+| Cloudflare | Worker-Konfiguration | [wrangler.jsonc](wrangler.jsonc): Name, Ordner `client/dist`, Fallback auf `index.html` |
+| Cloudflare | Build command | `npm run build` |
+| Cloudflare | Deploy command | `npx wrangler deploy` |
+| Cloudflare | Root directory | leer |
+| Cloudflare | `VITE_SERVER_URL` | Build-Variable: Adresse des Render-Dienstes, z. B. `https://kahluht-server.onrender.com` |
+| Cloudflare | `VITE_PUBLIC_URL` | optional, Build-Variable: Adresse für den QR-Code, falls sie abweicht |
 
 Die `VITE_`-Werte werden beim Bauen fest eingetragen, nach einer Änderung muss das Frontend neu gebaut werden. Laufende Spiele liegen nur im Arbeitsspeicher des Servers: Ein Server-Deploy beendet sie. Änderungen nur am Frontend lösen keinen Server-Deploy aus.
 

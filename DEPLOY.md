@@ -1,14 +1,14 @@
 # kahluht online stellen
 
-Diese Anleitung bringt das Quiz ins Netz: Der Spielserver läuft bei **Render**, die Oberfläche bei **Cloudflare Pages**. Beides geht im kostenlosen Tarif.
+Diese Anleitung bringt das Quiz ins Netz: Der Spielserver läuft bei **Render**, die Oberfläche bei **Cloudflare**. Beides geht im kostenlosen Tarif.
 
 Danach baut jeder `git push` beides automatisch neu.
 
 ## Überblick
 
 ```
-Handys, Host, Beamer ──▶ Cloudflare Pages   https://<projekt>.pages.dev        (Oberfläche, statische Dateien)
-                    └──▶ Render             https://<dienst>.onrender.com      (Spielserver, Lobbys, Punkte)
+Handys, Host, Beamer ──▶ Cloudflare   https://kahluht.<dein-konto>.workers.dev   (Oberfläche, statische Dateien)
+                    └──▶ Render       https://<dienst>.onrender.com              (Spielserver, Lobbys, Punkte)
 ```
 
 Die Oberfläche muss wissen, wo der Server liegt. Deshalb kommt zuerst der Server, dann die Oberfläche.
@@ -66,50 +66,58 @@ Ohne Passwort kann jeder, der die Adresse kennt, eine Lobby eröffnen. Das stör
 
 Auf der Host-Seite erscheint danach ein Passwortfeld.
 
-## 3. Oberfläche bei Cloudflare Pages
+## 3. Oberfläche bei Cloudflare
 
-1. Im [Cloudflare-Dashboard](https://dash.cloudflare.com) links **Workers & Pages** öffnen und **Create application** wählen.
-2. Den Reiter bzw. Link **Pages** wählen, dann **Import an existing Git repository** (heißt manchmal auch **Connect to Git**).
-   Achte darauf, dass du wirklich ein **Pages**-Projekt anlegst und keinen Worker.
-3. GitHub verbinden, Cloudflare Zugriff auf `kahluht` geben und das Repository auswählen.
-4. Die Build-Einstellungen:
+Cloudflare legt neue Projekte aus GitHub als **Worker** an. Der Worker liefert hier nur die fertigen Dateien der Oberfläche aus, eigener Code läuft bei Cloudflare nicht. Was er ausliefert, steht in [wrangler.jsonc](wrangler.jsonc).
+
+1. Im [Cloudflare-Dashboard](https://dash.cloudflare.com) links **Compute → Workers & Pages** öffnen und **Create application** wählen.
+2. Das Repository von GitHub importieren: GitHub verbinden, Cloudflare Zugriff auf das Repository geben und es auswählen.
+3. Die Einstellungen:
 
    | Einstellung | Wert |
    | --- | --- |
-   | Project name | z. B. `kahluht`, daraus wird die Adresse `kahluht.pages.dev` |
-   | Production branch | `main` |
-   | Framework preset | `None` |
+   | Name | `kahluht`. Muss genau so heißen wie `name` in [wrangler.jsonc](wrangler.jsonc), sonst bricht der Build ab |
    | Build command | `npm run build` |
-   | Build output directory | `client/dist` |
-   | Root directory | leer lassen |
+   | Deploy command | `npx wrangler deploy` (die Vorgabe) |
+   | Root directory | leer lassen bzw. `/` |
 
-5. Unter **Environment variables (advanced)** eine Variable hinzufügen:
+4. **Build-Variable** anlegen. Bietet der Dialog beim Anlegen kein Feld dafür an, geht es danach unter **Settings → Builds → Variables and secrets**:
 
    | Variable | Wert |
    | --- | --- |
    | `VITE_SERVER_URL` | deine Render-Adresse aus Schritt 2, z. B. `https://kahluht-server.onrender.com` (ohne `/` am Ende) |
 
-6. **Save and Deploy** wählen und warten, bis der Build durch ist.
+   Nicht unter **Runtime variables and secrets** ganz oben in den Settings: Die gelten nur für Worker-Code zur Laufzeit, der Build sieht sie nicht.
+5. Speichern bzw. **Deploy** wählen und warten, bis der Build durch ist.
 
 Die Node-Version liest Cloudflare aus [.node-version](.node-version), die Abhängigkeiten installiert es selbst.
 
-`VITE_SERVER_URL` wird beim Bauen fest in die Seite eingetragen. Änderst du sie später (unter **Settings → Variables and Secrets**), musst du neu bauen lassen: unter **Deployments** beim letzten Deployment **Retry deployment** wählen oder einfach einen neuen Commit pushen.
+**Worker schon angelegt und der Build ist fehlgeschlagen?** Ohne [wrangler.jsonc](wrangler.jsonc) im Repository weiß `npx wrangler deploy` nicht, was es hochladen soll. Dann die Einstellungen unter **Settings → Builds** mit der Tabelle oben abgleichen, die Build-Variable anlegen und `wrangler.jsonc` committen und pushen. Der Push startet einen neuen Build.
 
-**Prüfen:** `https://<projekt>.pages.dev/host` öffnen. Oben steht der Quiz-Titel und „23 Fragen“. Steht dort länger „Verbinde …“, sieh dir Abschnitt 6 an.
+`VITE_SERVER_URL` wird beim Bauen fest in die Seite eingetragen. Änderst du sie später, musst du neu bauen lassen. Am einfachsten mit einem leeren Commit:
+
+```bash
+git commit --allow-empty -m "Oberfläche neu bauen"
+git push
+```
+
+**Adresse:** Sie steht im Worker unter **Settings → Domains & Routes** beim Eintrag `workers.dev`, etwa `https://kahluht.<dein-konto>.workers.dev`. Ist der Eintrag ausgeschaltet, dort einschalten.
+
+**Prüfen:** `https://kahluht.<dein-konto>.workers.dev/host` öffnen. Oben steht der Quiz-Titel und „23 Fragen“. Steht dort länger „Verbinde …“, sieh dir Abschnitt 6 an.
 
 ## 4. Nur Verbindungen von deiner Seite erlauben (optional)
 
-Standardmäßig nimmt der Server Verbindungen von jeder Webseite an. So beschränkst du ihn auf deine Pages-Adresse:
+Standardmäßig nimmt der Server Verbindungen von jeder Webseite an. So beschränkst du ihn auf deine Cloudflare-Adresse:
 
 1. Bei Render im Dienst unter **Environment** die Variable `CLIENT_ORIGIN` anlegen.
-2. Als Wert deine Pages-Adresse eintragen, z. B. `https://kahluht.pages.dev`. Mehrere Adressen trennst du mit Komma, etwa wenn du zusätzlich eine eigene Domain nutzt.
+2. Als Wert deine Cloudflare-Adresse eintragen, z. B. `https://kahluht.<dein-konto>.workers.dev`. Mehrere Adressen trennst du mit Komma, etwa wenn du zusätzlich eine eigene Domain nutzt.
 3. Speichern.
 
-Vorschau-Deployments von Cloudflare (Adressen wie `https://1a2b3c4d.kahluht.pages.dev`) kommen dann nicht mehr an den Server. Für das Quiz brauchst du die nicht.
+Vorschau-Versionen von Cloudflare (Adressen wie `https://1a2b3c4d-kahluht.<dein-konto>.workers.dev`) kommen dann nicht mehr an den Server. Für das Quiz brauchst du die nicht.
 
 ## 5. Generalprobe
 
-1. Am Laptop `https://<projekt>.pages.dev/host` öffnen und **Lobby eröffnen**.
+1. Am Laptop `https://kahluht.<dein-konto>.workers.dev/host` öffnen und **Lobby eröffnen**.
 2. **Präsentation öffnen** und dort **Ohne Vollbild starten** wählen.
 3. Mit dem Handy den QR-Code scannen, einen Namen eingeben und beitreten. Am besten mit zwei, drei Handys.
 4. Ein paar Fragen durchklicken, auch eine Kapitelkarte.
@@ -140,20 +148,36 @@ Render baut den Server neu, wenn sich etwas außerhalb von `client/` und den Anl
 | Was du siehst | Woran es liegt | Was hilft |
 | --- | --- | --- |
 | Unten steht lange „Verbinde mit dem Server …“ | Der Server wacht gerade auf | Bis zu einer Minute warten |
-| Der Hinweis bleibt, auch nach Minuten | Falsche Server-Adresse in der Oberfläche | Der Hinweis zeigt die Adresse, die die Seite benutzt. Stimmt sie nicht mit der Render-Adresse überein, `VITE_SERVER_URL` korrigieren und neu bauen lassen |
-| Adresse stimmt, trotzdem keine Verbindung | `CLIENT_ORIGIN` passt nicht zur Seite | Wert bei Render prüfen (genau `https://<projekt>.pages.dev`) oder die Variable löschen |
+| Der Hinweis bleibt, auch nach Minuten | Falsche Server-Adresse in der Oberfläche | Der Hinweis zeigt die Adresse, die die Seite benutzt. Stimmt sie nicht mit der Render-Adresse überein, `VITE_SERVER_URL` korrigieren und neu bauen lassen. Die Variable muss unter **Settings → Builds** stehen, nicht unter den Runtime-Variablen |
+| Adresse stimmt, trotzdem keine Verbindung | `CLIENT_ORIGIN` passt nicht zur Seite | Wert bei Render prüfen (genau die Adresse aus der Browserzeile, ohne `/` am Ende) oder die Variable löschen |
 | `/health` lädt nicht | Server-Deploy fehlgeschlagen | Bei Render im Dienst unter **Logs** nachsehen |
-| Der QR-Code führt auf eine andere Adresse | Der QR-Code zeigt auf die Adresse, unter der der Host die Seite geöffnet hat | Host-Seite über die `pages.dev`-Adresse öffnen, oder bei Cloudflare zusätzlich `VITE_PUBLIC_URL` auf die gewünschte Adresse setzen und neu bauen |
-| `/join/123456` zeigt „Seite nicht gefunden“ | Im Ordner `client/public` liegt eine `404.html` | Die Datei löschen: Ohne sie liefert Cloudflare für jede Adresse die App aus |
-| Cloudflare-Build bricht mit einem Node-Fehler ab | Falsche Node-Version | Unter **Settings → Variables and Secrets** `NODE_VERSION` auf den Wert aus `.node-version` setzen und neu bauen |
+| Der QR-Code führt auf eine andere Adresse | Der QR-Code zeigt auf die Adresse, unter der der Host die Seite geöffnet hat | Host-Seite über die `workers.dev`-Adresse öffnen, oder bei Cloudflare zusätzlich die Build-Variable `VITE_PUBLIC_URL` auf die gewünschte Adresse setzen und neu bauen |
+| `/join/123456` zeigt „Not found“ | In [wrangler.jsonc](wrangler.jsonc) fehlt `"not_found_handling": "single-page-application"` | Zeile wieder eintragen und pushen |
+| Build-Log: „The name in your Wrangler configuration file … must match the name of your Worker“ | Der Worker heißt im Dashboard anders als in `wrangler.jsonc` | `name` in [wrangler.jsonc](wrangler.jsonc) auf den Namen aus dem Dashboard ändern und pushen |
+| Build-Log: Wrangler findet keine Konfiguration oder kein „entry-point“ | `wrangler.jsonc` fehlt im Repository, oder **Root directory** zeigt in einen Unterordner | Datei committen und pushen, Root directory leer lassen |
+| Cloudflare-Build bricht mit einem Node-Fehler ab | Falsche Node-Version | Unter **Settings → Builds → Variables and secrets** `NODE_VERSION` auf den Wert aus `.node-version` setzen und neu bauen |
 
 ## Ohne GitHub-Anbindung (Alternative)
 
-Die Oberfläche lässt sich auch direkt vom eigenen Rechner hochladen:
+Die Oberfläche lässt sich auch direkt vom eigenen Rechner hochladen. Wrangler liest dabei [wrangler.jsonc](wrangler.jsonc):
 
 ```bash
 VITE_SERVER_URL=https://<deine-render-adresse> npm run build
-npx wrangler pages deploy client/dist --project-name kahluht
+npx wrangler deploy
 ```
 
-Beim ersten Mal öffnet Wrangler den Browser zum Anmelden bei Cloudflare. Nach jeder Änderung musst du diese zwei Befehle selbst wieder ausführen. Ein so angelegtes Projekt lässt sich später nicht mehr mit GitHub verbinden. Der Server bei Render braucht in jedem Fall ein Git-Repository.
+Beim ersten Mal öffnet Wrangler den Browser zum Anmelden bei Cloudflare. Nach jeder Änderung musst du diese zwei Befehle selbst wieder ausführen. Der Server bei Render braucht in jedem Fall ein Git-Repository.
+
+## Statt Worker: ein Pages-Projekt
+
+Cloudflare Pages funktioniert genauso gut. Beim Anlegen unter **Create application** den Link zu Pages wählen (**Get started** bzw. **Continue to Pages**), dann **Import an existing Git repository**. Die Einstellungen:
+
+| Einstellung | Wert |
+| --- | --- |
+| Framework preset | `None` |
+| Build command | `npm run build` |
+| Build output directory | `client/dist` |
+| Root directory | leer lassen |
+| Environment variable | `VITE_SERVER_URL` = deine Render-Adresse |
+
+Pages ignoriert [wrangler.jsonc](wrangler.jsonc) und liefert für unbekannte Pfade von selbst die App aus. Die Adresse ist dann `https://<projekt>.pages.dev`.

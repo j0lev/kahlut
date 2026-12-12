@@ -1,0 +1,12 @@
+// Cloudflare Worker that serves the built frontend (client/dist) as static files; no Worker code runs.
+// Dashboard settings (see DEPLOY.md): build command "npm run build", deploy command "npx wrangler deploy",
+// build variable VITE_SERVER_URL. "name" must match the Worker's name in the dashboard.
+{
+  "name": "kahluht",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./client/dist",
+    // Paths without a file of their own, such as /join/123456, get index.html and the app routes them.
+    "not_found_handling": "single-page-application"
+  }
+}
