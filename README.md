@@ -1,6 +1,6 @@
 # kahluht
 
-Ein Live-Quiz für Gruppen: Ein Host eröffnet eine Lobby, das Publikum scannt den QR-Code und spielt am Handy mit, die Präsentation läuft auf dem Whiteboard oder Beamer. Zwei feste Quizze stehen im Code, der Host wählt in der Lobby: das luhbots-Weihnachtsquiz von der Feier-Liste (23 Fragen, zwei Kapitel) und „Frohe Botnachten“ (20 Fragen aus Website, GitHub und Turnierberichten, drei Kapitel).
+Ein Live-Quiz für Gruppen: Ein Host eröffnet eine Lobby, das Publikum scannt den QR-Code und spielt am Handy mit, die Präsentation läuft auf dem Whiteboard oder Beamer. Drei feste Quizze stehen im Code, der Host wählt in der Lobby: das luhbots-Weihnachtsquiz von der Feier-Liste (23 Fragen, zwei Kapitel), „Frohe Botnachten“ (20 Fragen aus Website, GitHub und Turnierberichten, drei Kapitel) und „Zugabe!“ (23 Fragen, die am Abend spontan dazukamen, drei Kapitel).
 
 Fragetypen: eine Antwort, mehrere Antworten, Schätzfrage (auch auf logarithmischer Skala, etwa für Wahrscheinlichkeiten), Zuordnung („Verkabeln“) und Reihenfolge. Antworten können Text, Bilder oder Audioclips sein.
 

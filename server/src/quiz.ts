@@ -1,6 +1,7 @@
 import type { Content, QuizInfo } from '../../shared/protocol.ts'
 import { BOTNACHTEN } from './quizzes/botnachten.ts'
 import { WEIHNACHTSFEIER } from './quizzes/weihnachtsfeier.ts'
+import { ZUGABE } from './quizzes/zugabe.ts'
 
 type Base = {
   title: string
@@ -70,7 +71,7 @@ export type Quiz = {
 }
 
 /** The quizzes a host can choose from. The first one is preselected in a new lobby. */
-export const QUIZZES: Quiz[] = [WEIHNACHTSFEIER, BOTNACHTEN]
+export const QUIZZES: Quiz[] = [WEIHNACHTSFEIER, BOTNACHTEN, ZUGABE]
 
 /** All questions in play order. */
 export const questionsOf = (quiz: Quiz): Question[] => quiz.chapters.flatMap((c) => c.questions)

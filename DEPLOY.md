@@ -103,7 +103,7 @@ git push
 
 **Adresse:** Sie steht im Worker unter **Settings → Domains & Routes** beim Eintrag `workers.dev`, etwa `https://kahluht.<dein-konto>.workers.dev`. Ist der Eintrag ausgeschaltet, dort einschalten.
 
-**Prüfen:** `https://kahluht.<dein-konto>.workers.dev/host` öffnen. Dort steht „2 Quizze zur Auswahl“. Steht dort länger „Verbinde …“, sieh dir Abschnitt 6 an.
+**Prüfen:** `https://kahluht.<dein-konto>.workers.dev/host` öffnen. Dort steht „3 Quizze zur Auswahl“. Steht dort länger „Verbinde …“, sieh dir Abschnitt 6 an.
 
 ## 4. Nur Verbindungen von deiner Seite erlauben (optional)
 
